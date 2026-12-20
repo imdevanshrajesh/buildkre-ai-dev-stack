@@ -26,25 +26,27 @@ export function SkillInstallBox({
   const upstreamCmd = scope === "project" ? active?.projectCmd : active?.globalCmd;
 
   return (
-    <div className="space-y-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-5">
+    <div className="space-y-5 border-y border-[var(--line)] py-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-medium text-[var(--ink)]">Install via Buildkre CLI</h2>
-          <p className="text-xs text-[var(--ink-secondary)]">
+          <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--fg)]">
+            Install via Buildkre CLI
+          </h2>
+          <p className="text-sm text-[var(--fg-muted)]">
             Choose your target coding agent and installation scope to copy the exact command.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-[6px] bg-[var(--surface-2)] p-1">
+        <div className="flex items-center gap-1 rounded-full border border-[var(--line)] p-1">
           {(["project", "global"] as const).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setScope(s)}
-              className={`cursor-pointer rounded-[4px] px-2.5 py-1 font-mono text-xs capitalize transition-colors ${
+              className={`cursor-pointer rounded-full px-3 py-1 font-mono text-xs capitalize transition-colors ${
                 scope === s
-                  ? "bg-[var(--accent-soft)] font-medium text-[var(--ink)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                  ? "bg-[var(--invert)] font-medium text-[var(--invert-fg)]"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
               }`}
             >
               {s}
@@ -59,10 +61,10 @@ export function SkillInstallBox({
             key={a.agentId}
             type="button"
             onClick={() => setSelectedAgent(a.agentId)}
-            className={`cursor-pointer rounded-[6px] px-2.5 py-1.5 text-xs font-medium transition-colors ${
+            className={`cursor-pointer rounded-[2px] border px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedAgent === a.agentId
-                ? "bg-[var(--surface-3)] text-[var(--ink)]"
-                : "bg-[var(--surface-2)] text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                ? "border-[var(--line-strong)] bg-[var(--surface-hover)] text-[var(--fg)]"
+                : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
             }`}
           >
             {a.agentName}

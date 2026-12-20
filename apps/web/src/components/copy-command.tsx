@@ -25,31 +25,33 @@ export function CopyCommand({ command, label, compact = false }: CopyCommandProp
   return (
     <div className="w-full">
       {label ? (
-        <div className="mb-1.5 text-xs font-medium text-[var(--ink-secondary)]">{label}</div>
+        <div className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--fg-faint)]">
+          {label}
+        </div>
       ) : null}
       <div
-        className={`flex items-center justify-between gap-3 rounded-[6px] border border-[var(--border)] bg-[var(--surface-2)] font-mono text-[var(--ink)] ${
-          compact ? "px-3 py-2 text-xs" : "px-3.5 py-2.5 text-[13px]"
+        className={`flex items-center justify-between gap-3 rounded-[2px] border border-[var(--line)] bg-[var(--bg-elevated)] font-mono text-[var(--fg)] ${
+          compact ? "px-3 py-2 text-xs" : "px-4 py-3 text-[13px]"
         }`}
       >
         <div className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
-          <span className="mr-2 select-none text-[var(--accent)]">$</span>
+          <span className="mr-2 select-none text-[var(--fg-faint)]">$</span>
           <span>{command}</span>
         </div>
         <button
           type="button"
           onClick={handleCopy}
           aria-label={`Copy command: ${command}`}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--border)] bg-[var(--surface-3)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--border-strong)]"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-3 py-1 text-[11px] font-medium text-[var(--fg)] transition-colors hover:bg-[var(--surface-hover)]"
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-[var(--success)]" />
+              <Check className="h-3 w-3 text-[var(--success)]" />
               <span className="text-[var(--success)]">Copied</span>
             </>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5 text-[var(--ink-secondary)]" />
+              <Copy className="h-3 w-3 text-[var(--fg-muted)]" />
               <span>Copy</span>
             </>
           )}

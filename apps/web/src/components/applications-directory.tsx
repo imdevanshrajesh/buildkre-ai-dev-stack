@@ -24,7 +24,7 @@ const PLATFORMS: Array<"All" | "macOS" | "Windows" | "Linux" | "Web"> = [
 ];
 
 function CategoryIcon({ category }: { category: string }) {
-  const cls = "h-4 w-4 text-[var(--ink)]";
+  const cls = "h-4 w-4 text-[var(--fg)]";
   switch (category) {
     case "Browsing & Life":
       return <Compass className={cls} />;
@@ -87,31 +87,31 @@ export function ApplicationsDirectory({
   return (
     <div className="space-y-6">
       {/* Controls */}
-      <div className="space-y-3 border-b border-[var(--border)] pb-5">
+      <div className="space-y-4 border-b border-[var(--line)] pb-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-faint)]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search applications by name, category, or purpose..."
               aria-label="Search applications"
-              className="w-full rounded-[6px] border border-[var(--border)] bg-[var(--surface-1)] py-2 pl-9 pr-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-tertiary)]"
+              className="w-full rounded-[2px] border border-[var(--line)] bg-[var(--bg-elevated)] py-2 pl-9 pr-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-[6px] bg-[var(--surface-1)] p-1">
+            <div className="flex items-center gap-1 rounded-full border border-[var(--line)] p-1">
               {PLATFORMS.map((plat) => (
                 <button
                   key={plat}
                   type="button"
                   onClick={() => setSelectedPlatform(plat)}
-                  className={`cursor-pointer rounded-[4px] px-2.5 py-1 font-mono text-xs transition-colors ${
+                  className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-xs transition-colors ${
                     selectedPlatform === plat
-                      ? "bg-[var(--accent-soft)] text-[var(--ink)]"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                      ? "bg-[var(--invert)] text-[var(--invert-fg)]"
+                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
                   }`}
                 >
                   {plat}
@@ -123,7 +123,7 @@ export function ApplicationsDirectory({
               aria-label="Sort applications"
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as "az" | "za" | "category")}
-              className="cursor-pointer rounded-[6px] border border-[var(--border)] bg-[var(--surface-1)] px-2.5 py-1.5 font-mono text-xs text-[var(--ink)]"
+              className="cursor-pointer rounded-[2px] border border-[var(--line)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--fg)]"
             >
               <option value="category">Sort: Category</option>
               <option value="az">Sort: A – Z</option>
@@ -133,14 +133,14 @@ export function ApplicationsDirectory({
         </div>
 
         {/* Category Filter Nav */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSelectedCategory("All")}
-            className={`cursor-pointer rounded-[6px] border px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               selectedCategory === "All"
-                ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
-                : "border-[var(--border)] bg-[var(--surface-1)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                ? "border-[var(--invert)] bg-[var(--invert)] text-[var(--invert-fg)]"
+                : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
             }`}
           >
             All ({applications.length})
@@ -152,10 +152,10 @@ export function ApplicationsDirectory({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`cursor-pointer rounded-[6px] border px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   selectedCategory === cat
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
-                    : "border-[var(--border)] bg-[var(--surface-1)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                    ? "border-[var(--invert)] bg-[var(--invert)] text-[var(--invert-fg)]"
+                    : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
                 }`}
               >
                 {cat} ({count})
@@ -166,17 +166,17 @@ export function ApplicationsDirectory({
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs text-[var(--ink-tertiary)]">
+      <div className="flex items-center justify-between text-xs text-[var(--fg-faint)]">
         <span className="font-mono">
           Showing {filtered.length} of {applications.length} verified directory entries
         </span>
         <span>External links open official vendor download pages</span>
       </div>
 
-      {/* Grid */}
+      {/* Hairline Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-10 text-center">
-          <p className="text-sm font-medium text-[var(--ink)]">No applications match your search.</p>
+        <div className="border-y border-[var(--line)] py-10 text-center">
+          <p className="text-sm font-medium text-[var(--fg)]">No applications match your search.</p>
           <button
             type="button"
             onClick={() => {
@@ -184,56 +184,47 @@ export function ApplicationsDirectory({
               setSelectedCategory("All");
               setSelectedPlatform("All");
             }}
-            className="mt-3 cursor-pointer rounded-[6px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--ink)]"
+            className="mt-4 cursor-pointer rounded-full border border-[var(--line-strong)] px-4 py-1.5 text-xs font-medium text-[var(--fg)]"
           >
             Clear filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((app) => (
             <a
               key={app.id}
               href={app.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-4 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
+              className="group flex flex-col justify-between bg-[var(--bg)] p-5 transition-colors hover:bg-[var(--surface-hover)]"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--surface-3)]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] bg-[var(--surface)]">
                       <CategoryIcon category={app.category} />
                     </div>
                     <div>
-                      <h2 className="text-sm font-medium text-[var(--ink)] group-hover:text-[var(--accent)]">
-                        {app.name}
-                      </h2>
-                      <p className="font-mono text-[11px] text-[var(--ink-tertiary)]">{app.domain}</p>
+                      <h2 className="text-base font-semibold text-[var(--fg)]">{app.name}</h2>
+                      <p className="font-mono text-[11px] text-[var(--fg-faint)]">{app.domain}</p>
                     </div>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--ink-tertiary)] transition-colors group-hover:text-[var(--ink)]" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--fg-faint)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--fg)]" />
                 </div>
 
-                <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-                  {app.description}
-                </p>
+                <p className="text-sm leading-relaxed text-[var(--fg-muted)]">{app.description}</p>
               </div>
 
-              <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-[4px] bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]">
-                    {app.category}
-                  </span>
-                  <span className="font-mono text-[11px] font-medium text-[var(--ink)]">
-                    Official site
-                  </span>
-                </div>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--fg-faint)]">
+                  {app.category}
+                </span>
                 <div className="flex flex-wrap gap-1">
                   {app.platforms.map((p) => (
                     <span
                       key={p}
-                      className="rounded-[4px] bg-[var(--surface-3)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-secondary)]"
+                      className="rounded-[2px] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
                     >
                       {p}
                     </span>

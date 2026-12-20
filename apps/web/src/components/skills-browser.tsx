@@ -31,17 +31,17 @@ export function SkillsBrowser({ skills }: { skills: SkillEntry[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 border-b border-[var(--border)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--line)] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
-              className={`cursor-pointer rounded-[6px] border px-2.5 py-1.5 font-mono text-xs capitalize transition-colors ${
+              className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-xs capitalize transition-colors ${
                 category === cat
-                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
-                  : "border-[var(--border)] bg-[var(--surface-1)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                  ? "border-[var(--invert)] bg-[var(--invert)] text-[var(--invert-fg)]"
+                  : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
               }`}
             >
               {cat}
@@ -50,45 +50,46 @@ export function SkillsBrowser({ skills }: { skills: SkillEntry[] }) {
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-tertiary)]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--fg-faint)]" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search skills..."
             aria-label="Search skills"
-            className="w-full rounded-[6px] border border-[var(--border)] bg-[var(--surface-1)] py-1.5 pl-8 pr-3 text-xs text-[var(--ink)] placeholder:text-[var(--ink-tertiary)]"
+            className="w-full rounded-[2px] border border-[var(--line)] bg-[var(--bg-elevated)] py-1.5 pl-8 pr-3 text-xs text-[var(--fg)] placeholder:text-[var(--fg-faint)]"
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((skill) => (
+      <div className="divide-y divide-[var(--line)] border-b border-[var(--line)]">
+        {filtered.map((skill, idx) => (
           <Link
             key={skill.id}
             href={`/skills/${skill.id}`}
-            className="group flex flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-5 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
+            className="group grid grid-cols-1 gap-3 py-5 transition-colors hover:bg-[var(--surface)] md:grid-cols-12 md:items-center md:px-3"
           >
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-[4px] bg-[var(--surface-3)] px-2 py-0.5 font-mono text-[11px] capitalize text-[var(--ink-secondary)]">
-                  {skill.category}
-                </span>
-                <span className="font-mono text-[11px] text-[var(--ink-tertiary)]">
-                  {skill.install_method === "local-copy" ? "custom" : "upstream"}
-                </span>
+            <div className="flex items-baseline gap-4 md:col-span-4">
+              <span className="font-mono text-xs text-[var(--fg-faint)]">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--fg)]">
+                  {skill.name}
+                </h2>
+                <p className="font-mono text-xs text-[var(--fg-faint)]">{skill.id}</p>
               </div>
-              <h2 className="text-sm font-medium text-[var(--ink)]">{skill.name}</h2>
-              <p className="font-mono text-[11px] text-[var(--ink-tertiary)]">{skill.id}</p>
-              <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">{skill.purpose}</p>
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs">
-              <span className="font-mono text-[11px] text-[var(--ink-tertiary)]">{skill.license}</span>
-              <span className="inline-flex items-center gap-1 font-medium text-[var(--accent)]">
-                <span>Inspect</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+            <div className="md:col-span-5">
+              <p className="text-sm leading-relaxed text-[var(--fg-muted)]">{skill.purpose}</p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 md:col-span-3 md:justify-end">
+              <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--fg-faint)]">
+                {skill.category} · {skill.license}
               </span>
+              <ArrowRight className="h-4 w-4 text-[var(--fg-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--fg)]" />
             </div>
           </Link>
         ))}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Terminal } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 
 interface AgentTarget {
   id: string;
@@ -37,38 +37,34 @@ export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)]">
-      {/* Window Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5">
-        <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-secondary)]">
-          <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setMode("bootstrap")}
-              className={`cursor-pointer rounded-[4px] px-2 py-0.5 text-[11px] transition-colors ${
-                mode === "bootstrap"
-                  ? "bg-[var(--surface-3)] text-[var(--ink)]"
-                  : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
-              }`}
-            >
-              1-line install (no clone)
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("skills")}
-              className={`cursor-pointer rounded-[4px] px-2 py-0.5 text-[11px] transition-colors ${
-                mode === "skills"
-                  ? "bg-[var(--surface-3)] text-[var(--ink)]"
-                  : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
-              }`}
-            >
-              buildkre CLI
-            </button>
-          </div>
+    <div className="border-y border-[var(--line)] py-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMode("bootstrap")}
+            className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
+              mode === "bootstrap"
+                ? "border-[var(--invert)] bg-[var(--invert)] text-[var(--invert-fg)]"
+                : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
+            }`}
+          >
+            1-line install (no clone)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("skills")}
+            className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
+              mode === "skills"
+                ? "border-[var(--invert)] bg-[var(--invert)] text-[var(--invert-fg)]"
+                : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
+            }`}
+          >
+            buildkre CLI
+          </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {mode === "bootstrap" ? (
             <div className="flex items-center gap-1">
               {(
@@ -81,10 +77,10 @@ export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
                   key={k}
                   type="button"
                   onClick={() => setOsKind(k)}
-                  className={`cursor-pointer rounded-[4px] px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                  className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[11px] transition-colors ${
                     osKind === k
-                      ? "bg-[var(--accent-soft)] text-[var(--ink)]"
-                      : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
+                      ? "bg-[var(--surface-hover)] text-[var(--fg)]"
+                      : "text-[var(--fg-faint)] hover:text-[var(--fg)]"
                   }`}
                 >
                   {label}
@@ -93,16 +89,16 @@ export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
             </div>
           ) : null}
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 border-l border-[var(--line)] pl-2">
             {(["project", "global"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setScope(s)}
-                className={`cursor-pointer rounded-[4px] px-2 py-0.5 font-mono text-[11px] capitalize transition-colors ${
+                className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[11px] capitalize transition-colors ${
                   scope === s
-                    ? "bg-[var(--accent-soft)] text-[var(--ink)]"
-                    : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
+                    ? "bg-[var(--surface-hover)] text-[var(--fg)]"
+                    : "text-[var(--fg-faint)] hover:text-[var(--fg)]"
                 }`}
               >
                 {s}
@@ -113,16 +109,16 @@ export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
       </div>
 
       {/* Agent Switcher */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border)] px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-1.5 pb-4">
         {agents.map((a) => (
           <button
             key={a.id}
             type="button"
             onClick={() => setAgentId(a.id)}
-            className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`cursor-pointer rounded-[2px] border px-2.5 py-1 text-xs font-medium transition-colors ${
               agentId === a.id
-                ? "bg-[var(--surface-3)] text-[var(--ink)]"
-                : "text-[var(--ink-secondary)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+                ? "border-[var(--line-strong)] bg-[var(--surface-hover)] text-[var(--fg)]"
+                : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
             }`}
           >
             {a.name}
@@ -130,42 +126,37 @@ export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
         ))}
       </div>
 
-      {/* Terminal Body */}
-      <div className="space-y-3 p-4 font-mono text-xs">
-        <div className="flex items-center justify-between gap-3 rounded-[6px] bg-[var(--surface-3)] px-3.5 py-2.5 text-[var(--ink)]">
-          <div className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
-            <span className="mr-2 select-none text-[var(--accent)]">$</span>
-            <span>{cmd}</span>
-          </div>
-          <button
-            type="button"
-            onClick={copyCmd}
-            aria-label="Copy install command"
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-1)]"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3 w-3 text-[var(--success)]" />
-                <span className="text-[var(--success)]">Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3 w-3 text-[var(--ink-secondary)]" />
-                <span>Copy</span>
-              </>
-            )}
-          </button>
+      {/* Command Output */}
+      <div className="flex items-center justify-between gap-3 rounded-[2px] border border-[var(--line)] bg-[var(--bg-elevated)] px-4 py-3 font-mono text-xs text-[var(--fg)]">
+        <div className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
+          <span className="mr-2 select-none text-[var(--fg-faint)]">$</span>
+          <span>{cmd}</span>
         </div>
+        <button
+          type="button"
+          onClick={copyCmd}
+          aria-label="Copy install command"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-3 py-1 text-[11px] font-medium text-[var(--fg)] transition-colors hover:bg-[var(--surface-hover)]"
+        >
+          {copied ? (
+            <>
+              <Check className="h-3 w-3 text-[var(--success)]" />
+              <span className="text-[var(--success)]">Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3 text-[var(--fg-muted)]" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
+      </div>
 
-        <div className="grid grid-cols-1 gap-1.5 text-[11px] text-[var(--ink-secondary)] sm:grid-cols-2">
-          <div>
-            <span className="text-[var(--ink-tertiary)]">target:</span>{" "}
-            <span className="text-[var(--ink)]">{targetPath}</span>
-          </div>
-          <div className="sm:text-right">
-            <span className="text-[var(--success)]">●</span> verified · --copy safe · manifest tracked
-          </div>
-        </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--fg-faint)]">
+        <span>
+          target: <span className="text-[var(--fg-muted)]">{targetPath}</span>
+        </span>
+        <span>excludes apps/web · preserves existing unmanaged skills</span>
       </div>
     </div>
   );

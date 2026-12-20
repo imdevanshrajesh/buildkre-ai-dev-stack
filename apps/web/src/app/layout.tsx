@@ -7,9 +7,12 @@ import { SiteHeader } from "@/components/site-header";
 import { getSharedCatalogue } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
-  title: "Buildkre — Complete Developer Ecosystem",
+  title: "Buildkre Skills — Developer Stack, Skills & Tools",
   description:
-    "Curated development environment, verified agent skills, MCP integrations, Docker Sandboxes setup, and official applications directory.",
+    "Curated agent skills, MCP integrations, Docker Sandboxes setup, and official applications directory by BuildKRE.",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({
@@ -20,12 +23,13 @@ export default function RootLayout({
   const catalogue = getSharedCatalogue();
 
   const paletteItems: PaletteItem[] = [
-    { id: "nav-home", title: "Home", subtitle: "Ecosystem overview & CLI quickstart", group: "Pages", href: "/" },
+    { id: "nav-home", title: "Home", subtitle: "Buildkre Skills overview & CLI quickstart", group: "Pages", href: "/" },
     { id: "nav-stack", title: "Development Stack", subtitle: "All agents, skills, tools & MCP servers", group: "Pages", href: "/stack" },
-    { id: "nav-skills", title: "Agent Skills", subtitle: "Browse skills by category", group: "Pages", href: "/skills" },
+    { id: "nav-skills", title: "Skills", subtitle: "Browse skills by category", group: "Pages", href: "/skills" },
     { id: "nav-int", title: "Integrations", subtitle: "MCP servers & Docker Sandboxes (sbx)", group: "Pages", href: "/integrations" },
-    { id: "nav-apps", title: "Applications Directory", subtitle: "27 curated desktop & web applications", group: "Pages", href: "/applications" },
+    { id: "nav-apps", title: "Applications", subtitle: "27 curated desktop & web applications", group: "Pages", href: "/applications" },
     { id: "nav-docs", title: "Documentation", subtitle: "Architecture, CLI, Docker Sandboxes & Vercel", group: "Pages", href: "/docs" },
+    { id: "ext-buildkre", title: "buildkre.com", subtitle: "Official BuildKRE website", group: "Pages", href: "https://www.buildkre.com", external: true },
     ...(catalogue.skills.skills as SkillEntry[]).map((s) => ({
       id: `skill-${s.id}`,
       title: s.name,
@@ -52,9 +56,17 @@ export default function RootLayout({
 
   return (
     <html lang="en" data-theme="dark">
-      <body className="linear-spotlight min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-[var(--bg)] text-[var(--fg)] antialiased">
         <SiteHeader paletteItems={paletteItems} />
-        <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">{children}</main>
+        <main className="mx-auto max-w-[1180px] px-5 pb-20 pt-8 sm:px-10 sm:pt-14">{children}</main>
         <SiteFooter />
       </body>
     </html>

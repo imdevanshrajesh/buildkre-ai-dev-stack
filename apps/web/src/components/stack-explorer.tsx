@@ -27,14 +27,6 @@ const RESOURCE_KINDS: Array<"All" | ResourceKind> = [
   "Framework / Library",
 ];
 
-const KIND_BADGE_STYLES: Record<ResourceKind, string> = {
-  "Agent Skill": "bg-[var(--accent-soft)] text-[var(--accent)]",
-  "MCP Server": "bg-[rgba(139,92,246,0.14)] text-[#a78bfa]",
-  "CLI Tool": "bg-[var(--surface-3)] text-[var(--ink-secondary)]",
-  Application: "bg-[var(--success-soft)] text-[var(--success)]",
-  "Framework / Library": "bg-[var(--warning-soft)] text-[var(--warning)]",
-};
-
 export function StackExplorer({ items }: { items: StackItem[] }) {
   const [query, setQuery] = useState("");
   const [selectedGroup, setSelectedGroup] = useState<string>("All");
@@ -63,19 +55,19 @@ export function StackExplorer({ items }: { items: StackItem[] }) {
   }, [filtered]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {/* Filter Toolbar */}
-      <div className="space-y-4 border-b border-[var(--border)] pb-6">
+      <div className="space-y-4 border-b border-[var(--line)] pb-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--fg-faint)]" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter stack by name, tool, skill, or integration..."
               aria-label="Filter development stack"
-              className="w-full rounded-[6px] border border-[var(--border)] bg-[var(--surface-1)] py-2 pl-9 pr-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-tertiary)]"
+              className="w-full rounded-[2px] border border-[var(--line)] bg-[var(--bg-elevated)] py-2 pl-9 pr-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-faint)]"
             />
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -84,10 +76,10 @@ export function StackExplorer({ items }: { items: StackItem[] }) {
                 key={kind}
                 type="button"
                 onClick={() => setSelectedKind(kind)}
-                className={`cursor-pointer rounded-[6px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   selectedKind === kind
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
-                    : "border-[var(--border)] bg-[var(--surface-1)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                    ? "border-[var(--invert)] bg-[var(--invert)] text-[var(--invert-fg)]"
+                    : "border-[var(--line)] text-[var(--fg-muted)] hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
                 }`}
               >
                 {kind}
@@ -100,10 +92,10 @@ export function StackExplorer({ items }: { items: StackItem[] }) {
           <button
             type="button"
             onClick={() => setSelectedGroup("All")}
-            className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-xs transition-colors ${
               selectedGroup === "All"
-                ? "bg-[var(--surface-3)] text-[var(--ink)]"
-                : "text-[var(--ink-secondary)] hover:bg-[var(--surface-1)] hover:text-[var(--ink)]"
+                ? "bg-[var(--surface-hover)] text-[var(--fg)]"
+                : "text-[var(--fg-faint)] hover:text-[var(--fg)]"
             }`}
           >
             All groups ({items.length})
@@ -113,10 +105,10 @@ export function StackExplorer({ items }: { items: StackItem[] }) {
               key={group}
               type="button"
               onClick={() => setSelectedGroup(group)}
-              className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-xs transition-colors ${
                 selectedGroup === group
-                  ? "bg-[var(--surface-3)] text-[var(--ink)]"
-                  : "text-[var(--ink-secondary)] hover:bg-[var(--surface-1)] hover:text-[var(--ink)]"
+                  ? "bg-[var(--surface-hover)] text-[var(--fg)]"
+                  : "text-[var(--fg-faint)] hover:text-[var(--fg)]"
               }`}
             >
               {group}
@@ -127,8 +119,8 @@ export function StackExplorer({ items }: { items: StackItem[] }) {
 
       {/* Results */}
       {grouped.length === 0 ? (
-        <div className="rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-8 text-center">
-          <p className="text-sm font-medium text-[var(--ink)]">No stack resources match your filters.</p>
+        <div className="border-y border-[var(--line)] py-10 text-center">
+          <p className="text-sm font-medium text-[var(--fg)]">No stack resources match your filters.</p>
           <button
             type="button"
             onClick={() => {
@@ -136,71 +128,74 @@ export function StackExplorer({ items }: { items: StackItem[] }) {
               setSelectedGroup("All");
               setSelectedKind("All");
             }}
-            className="mt-3 cursor-pointer rounded-[6px] border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--border-strong)]"
+            className="mt-4 cursor-pointer rounded-full border border-[var(--line-strong)] px-4 py-1.5 text-xs font-medium text-[var(--fg)] hover:bg-[var(--surface-hover)]"
           >
             Reset filters
           </button>
         </div>
       ) : (
-        <div className="space-y-10">
-          {grouped.map(({ group, entries }) => (
+        <div className="space-y-14">
+          {grouped.map(({ group, entries }, groupIdx) => (
             <section key={group} className="space-y-3">
-              <div className="flex items-baseline justify-between border-b border-[var(--border)] pb-2">
-                <h2 className="text-base font-medium tracking-[-0.015em] text-[var(--ink)]">{group}</h2>
-                <span className="font-mono text-xs text-[var(--ink-tertiary)]">
+              <div className="flex items-baseline justify-between border-b border-[var(--line)] pb-3">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono text-xs text-[var(--fg-faint)]">
+                    {String(groupIdx + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="font-display text-xl font-bold tracking-[-0.03em] text-[var(--fg)]">
+                    {group}
+                  </h2>
+                </div>
+                <span className="font-mono text-xs text-[var(--fg-faint)]">
                   {entries.length} {entries.length === 1 ? "item" : "items"}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="divide-y divide-[var(--line)] border-b border-[var(--line)]">
                 {entries.map((item) => (
                   <article
                     key={item.id}
-                    className="flex flex-col justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-5 transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
+                    className="grid grid-cols-1 gap-4 py-5 transition-colors hover:bg-[var(--surface)] md:grid-cols-12 md:items-start md:px-3"
                   >
-                    <div className="space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-sm font-medium text-[var(--ink)]">{item.name}</h3>
-                        <span
-                          className={`shrink-0 rounded-[4px] px-2 py-0.5 font-mono text-[11px] font-medium ${
-                            KIND_BADGE_STYLES[item.resourceKind]
-                          }`}
-                        >
+                    <div className="space-y-1.5 md:col-span-5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-base font-semibold text-[var(--fg)]">{item.name}</h3>
+                        <span className="rounded-[2px] border border-[var(--line)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--fg-muted)]">
                           {item.resourceKind}
                         </span>
                       </div>
-                      <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
-                        {item.description}
-                      </p>
+                      <div className="font-mono text-[11px] text-[var(--fg-faint)]">
+                        Agents: {item.supportedAgents.join(", ")}
+                      </div>
                     </div>
 
-                    <div className="mt-4 space-y-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--ink-secondary)]">
-                      <div>
-                        <strong className="font-medium text-[var(--ink)]">Agents:</strong>{" "}
-                        {item.supportedAgents.join(", ")}
+                    <div className="space-y-1.5 md:col-span-5">
+                      <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
+                        {item.description}
+                      </p>
+                      <div className="font-mono text-[11px] text-[var(--fg-faint)]">
+                        {item.installAvailability}
                       </div>
-                      <div className="font-mono text-[11px] text-[var(--ink-tertiary)]">
-                        Install: {item.installAvailability}
-                      </div>
-                      <div className="flex items-center gap-4 pt-1">
-                        <Link
-                          href={item.docsHref}
-                          className="font-medium text-[var(--accent)] hover:underline"
+                    </div>
+
+                    <div className="flex items-center gap-4 text-xs md:col-span-2 md:justify-end">
+                      <Link
+                        href={item.docsHref}
+                        className="font-medium text-[var(--fg)] underline-offset-4 hover:underline"
+                      >
+                        {item.detailHref ? "Details" : "Docs"}
+                      </Link>
+                      {item.repoUrl ? (
+                        <a
+                          href={item.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]"
                         >
-                          {item.detailHref ? "Skill details" : "Documentation"}
-                        </Link>
-                        {item.repoUrl ? (
-                          <a
-                            href={item.repoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[var(--ink)] hover:text-[var(--accent)]"
-                          >
-                            <span>Source / Website</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </a>
-                        ) : null}
-                      </div>
+                          <span>Source</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : null}
                     </div>
                   </article>
                 ))}

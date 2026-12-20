@@ -34,103 +34,105 @@ export default async function SkillDetailPage({
   const isExternalRepo = skill.repository.startsWith("http");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <div>
         <Link
           href="/skills"
-          className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+          className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to skills</span>
         </Link>
       </div>
 
-      <header className="space-y-3 border-b border-[var(--border)] pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-[4px] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-xs capitalize text-[var(--ink-secondary)]">
-            {skill.category}
-          </span>
-          <span className="rounded-[4px] bg-[var(--success-soft)] px-2.5 py-0.5 font-mono text-xs text-[var(--success)]">
-            {skill.status}
-          </span>
-          <span className="font-mono text-xs text-[var(--ink-tertiary)]">{skill.id}</span>
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.12em] text-[var(--fg-faint)]">
+          <span>{skill.category}</span>
+          <span>/</span>
+          <span className="text-[var(--success)]">{skill.status}</span>
+          <span>/</span>
+          <span>{skill.id}</span>
         </div>
 
-        <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
+        <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-bold leading-[0.96] tracking-[-0.045em] text-[var(--fg)]">
           {skill.name}
         </h1>
-        <p className="max-w-3xl text-base text-[var(--ink-secondary)]">{skill.purpose}</p>
+        <p className="max-w-3xl text-lg text-[var(--fg-muted)]">{skill.purpose}</p>
       </header>
 
       <SkillInstallBox skillId={skill.id} agentCommands={agentCommands} />
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="space-y-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-5">
-          <h2 className="text-sm font-medium text-[var(--ink)]">What it does</h2>
-          <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">{skill.purpose}</p>
-          <div className="pt-2 font-mono text-xs text-[var(--ink-tertiary)]">
+      <div className="grid grid-cols-1 gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] md:grid-cols-2">
+        <section className="space-y-2 bg-[var(--bg)] p-6">
+          <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--fg-faint)]">
+            What it does
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--fg-muted)]">{skill.purpose}</p>
+          <div className="pt-2 font-mono text-xs text-[var(--fg-faint)]">
             Entry file: {skill.skill_md_path}
           </div>
         </section>
 
-        <section className="space-y-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-5">
-          <h2 className="text-sm font-medium text-[var(--ink)]">When to use it</h2>
-          <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">{whenToUse}</p>
+        <section className="space-y-2 bg-[var(--bg)] p-6">
+          <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--fg-faint)]">
+            When to use it
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--fg-muted)]">{whenToUse}</p>
         </section>
 
-        <section className="space-y-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-5">
-          <h2 className="text-sm font-medium text-[var(--ink)]">
+        <section className="space-y-3 bg-[var(--bg)] p-6">
+          <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--fg-faint)]">
             Supported Agents &amp; Dependencies
           </h2>
-          <div className="space-y-2 text-xs text-[var(--ink-secondary)]">
+          <div className="space-y-2 text-sm text-[var(--fg-muted)]">
             <div>
-              <span className="font-medium text-[var(--ink)]">Agents: </span>
+              <span className="font-medium text-[var(--fg)]">Agents: </span>
               {agentCommands.map((a) => a.agentName).join(", ")}
             </div>
             <div>
-              <span className="font-medium text-[var(--ink)]">Dependencies: </span>
+              <span className="font-medium text-[var(--fg)]">Dependencies: </span>
               {skill.dependencies.length > 0 ? (
-                <span className="font-mono">{skill.dependencies.join(", ")}</span>
+                <span className="font-mono text-xs">{skill.dependencies.join(", ")}</span>
               ) : (
                 <span>None (pure local Markdown skill)</span>
               )}
             </div>
             <div>
-              <span className="font-medium text-[var(--ink)]">Install Method: </span>
-              <span className="font-mono">{skill.install_method}</span>
+              <span className="font-medium text-[var(--fg)]">Install Method: </span>
+              <span className="font-mono text-xs">{skill.install_method}</span>
             </div>
           </div>
         </section>
 
-        <section className="space-y-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface-1)] p-5">
-          <h2 className="text-sm font-medium text-[var(--ink)]">
-            Source &amp; Licence Information
+        <section className="space-y-3 bg-[var(--bg)] p-6">
+          <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--fg-faint)]">
+            Source &amp; Licence
           </h2>
-          <div className="space-y-2 text-xs text-[var(--ink-secondary)]">
+          <div className="space-y-2 text-sm text-[var(--fg-muted)]">
             <div>
-              <span className="font-medium text-[var(--ink)]">Licence: </span>
+              <span className="font-medium text-[var(--fg)]">Licence: </span>
               <span>{skill.license}</span>
             </div>
             {skill.latest_verified_ref ? (
               <div>
-                <span className="font-medium text-[var(--ink)]">Verified ref: </span>
-                <span className="font-mono">{skill.latest_verified_ref}</span>
+                <span className="font-medium text-[var(--fg)]">Verified ref: </span>
+                <span className="font-mono text-xs">{skill.latest_verified_ref}</span>
               </div>
             ) : null}
             <div>
-              <span className="font-medium text-[var(--ink)]">Source: </span>
+              <span className="font-medium text-[var(--fg)]">Source: </span>
               {isExternalRepo ? (
                 <a
                   href={skill.repository}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[var(--accent)] hover:underline"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-[var(--fg)] underline underline-offset-4"
                 >
                   <span>{skill.repository}</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               ) : (
-                <span className="font-mono">{skill.repository}</span>
+                <span className="font-mono text-xs">{skill.repository}</span>
               )}
             </div>
           </div>
@@ -138,11 +140,11 @@ export default async function SkillDetailPage({
       </div>
 
       {skill.security_notes ? (
-        <aside className="flex items-start gap-3 border-l-2 border-[var(--warning)] bg-[var(--surface-1)] px-4 py-3">
+        <aside className="flex items-start gap-3 border-l-2 border-[var(--warning)] bg-[var(--surface)] px-4 py-3">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]" />
           <div className="space-y-1 text-xs">
-            <div className="font-medium text-[var(--ink)]">Operational &amp; Security Notes</div>
-            <p className="text-[var(--ink-secondary)]">{skill.security_notes}</p>
+            <div className="font-medium text-[var(--fg)]">Operational &amp; Security Notes</div>
+            <p className="text-[var(--fg-muted)]">{skill.security_notes}</p>
           </div>
         </aside>
       ) : null}

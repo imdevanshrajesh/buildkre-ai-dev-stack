@@ -7,15 +7,16 @@ export default function ApplicationsPage() {
   const catalogue = getSharedCatalogue();
 
   return (
-    <div className="space-y-8">
-      <header className="max-w-3xl space-y-3 border-b border-[var(--border)] pb-6">
-        <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-4xl">
-          Applications Directory
+    <div className="space-y-10">
+      <header className="max-w-3xl space-y-4 border-b border-[var(--line)] pb-8">
+        <div className="eyebrow">04 / Applications Directory</div>
+        <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] font-bold leading-[0.96] tracking-[-0.045em] text-[var(--fg)]">
+          Applications
         </h1>
-        <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
+        <p className="text-base leading-relaxed text-[var(--fg-muted)]">
           A curated reference directory of desktop and web applications for everyday engineering,
-          research, drawing, 3D, and media work. Clicking any card opens its official vendor site
-          directly. Buildkre does not package, host, or auto-install desktop applications.
+          research, drawing, 3D, and media work. Clicking any entry opens its official vendor
+          website directly. Buildkre Skills does not package, host, or auto-install desktop apps.
         </p>
       </header>
 
