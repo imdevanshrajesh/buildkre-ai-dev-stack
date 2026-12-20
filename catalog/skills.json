@@ -23,8 +23,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add https://github.com/mattpocock/skills --skill grill-me -a antigravity --copy -y",
-      "install_command_global": "npx skills add https://github.com/mattpocock/skills --skill grill-me -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add https://github.com/mattpocock/skills --skill grill-me -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/mattpocock/skills --skill grill-me -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
@@ -47,8 +47,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (checked 2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add obra/superpowers --skill brainstorming -a antigravity --copy -y",
-      "install_command_global": "npx skills add obra/superpowers --skill brainstorming -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add obra/superpowers --skill brainstorming -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add obra/superpowers --skill brainstorming -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
@@ -71,8 +71,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add https://github.com/mattpocock/skills --skill domain-modeling -a antigravity --copy -y",
-      "install_command_global": "npx skills add https://github.com/mattpocock/skills --skill domain-modeling -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add https://github.com/mattpocock/skills --skill domain-modeling -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/mattpocock/skills --skill domain-modeling -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
@@ -88,23 +88,23 @@
       "name": "Research",
       "category": "planning",
       "type": "third-party-agent-skill",
-      "status": "unverified",
+      "status": "verified",
       "repository": "https://github.com/mattpocock/skills",
-      "upstream_skill_slug": null,
-      "skill_md_path": "UNVERIFIED",
-      "license": "MIT (repository license)",
-      "latest_verified_ref": "UNVERIFIED — no standalone 'research' slug confirmed in mattpocock/skills README as of 2026-12-20",
-      "install_method": "unverified",
-      "install_command_project": null,
-      "install_command_global": null,
+      "upstream_skill_slug": "research",
+      "skill_md_path": "Resolved via --skill research",
+      "license": "MIT",
+      "latest_verified_ref": "main (2026-12)",
+      "install_method": "vercel-skills-cli",
+      "install_command_project": "npx -y skills add https://github.com/mattpocock/skills --skill research -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/mattpocock/skills --skill research -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
       ],
-      "antigravity_support": "unverified",
-      "vercel_skills_cli": false,
-      "purpose": "Requested for researching technical decisions, documentation, libraries, and implementation alternatives.",
-      "security_notes": "Skipped by automated installer until upstream slug is confirmed via: npx skills add https://github.com/mattpocock/skills --list"
+      "antigravity_support": "compatible-open-standard",
+      "vercel_skills_cli": true,
+      "purpose": "Investigates technical questions against high-trust primary sources and captures findings as Markdown files in the repo.",
+      "security_notes": "Markdown-only instruction skill."
     },
     {
       "id": "frontend-design",
@@ -119,8 +119,8 @@
       "license": "Apache-2.0",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add anthropics/skills --skill frontend-design -a antigravity --copy -y",
-      "install_command_global": "npx skills add anthropics/skills --skill frontend-design -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add anthropics/skills --skill frontend-design -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add anthropics/skills --skill frontend-design -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
@@ -143,8 +143,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "dedicated-cli",
-      "install_command_project": "npx ui-ux-pro-max-cli init --ai antigravity",
-      "install_command_global": "npx ui-ux-pro-max-cli init --ai antigravity --global",
+      "install_command_project": "npx -y ui-ux-pro-max-cli init --ai antigravity",
+      "install_command_global": "npx -y ui-ux-pro-max-cli init --ai antigravity --global",
       "dependencies": [
         "node>=18",
         "npx",
@@ -164,12 +164,12 @@
       "status": "verified",
       "repository": "https://github.com/pbakaus/impeccable",
       "upstream_skill_slug": "impeccable",
-      "skill_md_path": "Installed by npx impeccable install (multi-command design suite)",
+      "skill_md_path": "Installed by npx -y impeccable install (multi-command design suite)",
       "license": "Apache-2.0",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "dedicated-cli",
-      "install_command_project": "npx impeccable install",
-      "install_command_global": null,
+      "install_command_project": "npx -y impeccable install -y --providers=antigravity --scope=project",
+      "install_command_global": "npx -y impeccable install -y --providers=antigravity --scope=global",
       "dependencies": [
         "node>=18",
         "npx"
@@ -192,8 +192,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add https://github.com/mattpocock/skills --skill tdd -a antigravity --copy -y",
-      "install_command_global": "npx skills add https://github.com/mattpocock/skills --skill tdd -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add https://github.com/mattpocock/skills --skill tdd -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/mattpocock/skills --skill tdd -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
@@ -216,8 +216,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add https://github.com/mattpocock/skills --skill code-review -a antigravity --copy -y",
-      "install_command_global": "npx skills add https://github.com/mattpocock/skills --skill code-review -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add https://github.com/mattpocock/skills --skill code-review -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/mattpocock/skills --skill code-review -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx",
@@ -241,8 +241,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add https://github.com/mattpocock/skills --skill diagnosing-bugs -a antigravity --copy -y",
-      "install_command_global": "npx skills add https://github.com/mattpocock/skills --skill diagnosing-bugs -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add https://github.com/mattpocock/skills --skill diagnosing-bugs -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/mattpocock/skills --skill diagnosing-bugs -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
@@ -265,8 +265,8 @@
       "license": "MIT",
       "latest_verified_ref": "main (2026-12)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add https://github.com/mattpocock/skills --skill improve-codebase-architecture -a antigravity --copy -y",
-      "install_command_global": "npx skills add https://github.com/mattpocock/skills --skill improve-codebase-architecture -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add https://github.com/mattpocock/skills --skill improve-codebase-architecture -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/mattpocock/skills --skill improve-codebase-architecture -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"
@@ -289,8 +289,8 @@
       "license": "MIT",
       "latest_verified_ref": "commit ff8913c (2026-12-18; no tagged releases)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit -a antigravity --copy -y",
-      "install_command_global": "npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add https://github.com/cloudflare/security-audit-skill --skill security-audit -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add https://github.com/cloudflare/security-audit-skill --skill security-audit -a antigravity -g --copy -y",
       "dependencies": [
         "node>=18",
         "git",
@@ -336,8 +336,8 @@
       "license": "UNVERIFIED (check upstream repo; Remotion framework uses custom commercial license for companies >3 people)",
       "latest_verified_ref": "4.0.543 metadata (2026-11)",
       "install_method": "vercel-skills-cli",
-      "install_command_project": "npx skills add remotion-dev/skills --skill remotion-best-practices -a antigravity --copy -y",
-      "install_command_global": "npx skills add remotion-dev/skills --skill remotion-best-practices -a antigravity -g --copy -y",
+      "install_command_project": "npx -y skills add remotion-dev/skills --skill remotion-best-practices -a antigravity --copy -y",
+      "install_command_global": "npx -y skills add remotion-dev/skills --skill remotion-best-practices -a antigravity -g --copy -y",
       "dependencies": [
         "node>=22.20",
         "npx"

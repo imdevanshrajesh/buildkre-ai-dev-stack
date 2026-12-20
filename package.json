@@ -1,0 +1,17 @@
+{
+  "name": "buildkre-ai-dev-stack",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "build": "npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/web",
+    "lint": "npm run lint --workspace=apps/web",
+    "validate:catalogue": "node -e \"import('./packages/catalogue/index.mjs').then(m => { m.loadCatalogue(); console.log('[OK] All catalogs validated'); })\"",
+    "test": "bash ./tests/run_tests.sh"
+  }
+}

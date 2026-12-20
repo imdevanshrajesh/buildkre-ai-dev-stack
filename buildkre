@@ -1,0 +1,501 @@
+#!/usr/bin/env bash
+# Buildkre AI Developer Stack — Interactive CLI Entrypoint
+# Supports macOS (Bash 3.2+) and Linux.
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Prefer the unified cross-platform Node.js CLI when Node.js is available
+if command -v node >/dev/null 2>&1 && [ -f "${REPO_ROOT}/scripts/buildkre.mjs" ] && [ "${BUILDKRE_FORCE_BASH:-0}" != "1" ]; then
+  exec node "${REPO_ROOT}/scripts/buildkre.mjs" "$@"
+fi
+
+# shellcheck source=scripts/lib/common.sh
+source "${REPO_ROOT}/scripts/lib/common.sh"
+
+# Formatting helpers (ANSI colors enabled only on interactive TTY without NO_COLOR)
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  C_RESET=$'\033[0m'
+  C_BOLD=$'\033[1m'
+  C_DIM=$'\033[2m'
+  C_CYAN=$'\033[36m'
+  C_GREEN=$'\033[32m'
+  C_YELLOW=$'\033[33m'
+  C_RED=$'\033[31m'
+else
+  C_RESET=""
+  C_BOLD=""
+  C_DIM=""
+  C_CYAN=""
+  C_GREEN=""
+  C_YELLOW=""
+  C_RED=""
+fi
+
+usage() {
+  cat <<'EOF'
+Buildkre AI Developer Stack — Interactive Installer & Stack Manager
+
+Usage:
+  ./buildkre [OPTIONS]
+  ./buildkre <subcommand> [ARGS...]
+
+Interactive Options:
+  --dry-run             Preview all planned actions without modifying files
+  --help, -h            Show this help message
+
+Subcommands (direct pass-through to scripts/):
+  install [ARGS...]     Run ./scripts/install.sh
+  verify [ARGS...]      Run ./scripts/verify.sh
+  update [ARGS...]      Run ./scripts/update.sh
+  uninstall [ARGS...]   Run ./scripts/uninstall.sh
+
+Interactive Flow:
+  Select Operation (Global Install | Project Install)
+    -> Select Project (for Project Install)
+    -> Select Agent (antigravity | claude-code | codex)
+    -> Select Skills (All | Category | Specific Skills)
+    -> Installation
+    -> Verify Compatibility
+    -> Ready to Use
+EOF
+}
+
+print_banner() {
+  printf '\n'
+  printf '%s┌──────────────────────────────────────────────────────┐%s\n' "${C_CYAN}" "${C_RESET}"
+  printf '%s│              BUILDKRE AI DEVELOPER STACK             │%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+  printf '%s│     Skills • Compatibility • Security • Workflows    │%s\n' "${C_DIM}" "${C_RESET}"
+  printf '%s└──────────────────────────────────────────────────────┘%s\n' "${C_CYAN}" "${C_RESET}"
+  printf '\n'
+}
+
+prompt_read() {
+  local prompt_text="$1"
+  local default_val="${2:-}"
+  local reply=""
+  if [ -n "${default_val}" ]; then
+    printf '%s%s [%s]: %s' "${C_BOLD}" "${prompt_text}" "${default_val}" "${C_RESET}" >&2
+  else
+    printf '%s%s: %s' "${C_BOLD}" "${prompt_text}" "${C_RESET}" >&2
+  fi
+  if ! IFS= read -r reply; then
+    printf '\n' >&2
+    log_info "Input closed. Exiting."
+    exit 0
+  fi
+  if [ -z "${reply}" ] && [ -n "${default_val}" ]; then
+    reply="${default_val}"
+  fi
+  printf '%s\n' "${reply}"
+}
+
+expand_tilde() {
+  local p="$1"
+  case "${p}" in
+    "~")   printf '%s\n' "${HOME}" ;;
+    "~/"*) printf '%s\n' "${HOME}/${p#~/}" ;;
+    *)     printf '%s\n' "${p}" ;;
+  esac
+}
+
+select_operation() {
+  printf '%sStep 1/4 — Select Operation%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}" >&2
+  printf '  %s1)%s Global Install      %s(install skills across your machine)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+  printf '  %s2)%s Project Install     %s(install skills into a specific repo)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+  printf '  %s3)%s Verify Compatibility %s(check deps, catalogs & installed skills)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+  printf '  %s4)%s Update Skills       %s(refresh Buildkre-managed skills)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+  printf '  %s5)%s Uninstall Skills    %s(remove Buildkre-managed skills only)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+  printf '  %s6)%s Exit\n\n' "${C_BOLD}" "${C_RESET}" >&2
+
+  while true; do
+    local choice
+    choice="$(prompt_read "Choose operation (1-6)" "2")"
+    case "${choice}" in
+      1|global)    printf 'global\n'; return 0 ;;
+      2|project)   printf 'project\n'; return 0 ;;
+      3|verify)    printf 'verify\n'; return 0 ;;
+      4|update)    printf 'update\n'; return 0 ;;
+      5|uninstall) printf 'uninstall\n'; return 0 ;;
+      6|q|exit)    printf 'exit\n'; return 0 ;;
+      *) log_warn "Invalid choice '${choice}'. Enter 1-6." ;;
+    esac
+  done
+}
+
+select_project_dir() {
+  printf '\n%sStep — Select Project%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}" >&2
+  while true; do
+    local raw_path resolved_path
+    raw_path="$(prompt_read "Project directory path" "$(pwd)")"
+    resolved_path="$(expand_tilde "${raw_path}")"
+    if [ -d "${resolved_path}" ]; then
+      resolved_path="$(cd "${resolved_path}" && pwd)"
+      printf '%s\n' "${resolved_path}"
+      return 0
+    fi
+    local create_ans
+    create_ans="$(prompt_read "Directory '${resolved_path}' does not exist. Create it? (y/N)" "N")"
+    case "${create_ans}" in
+      y|Y|yes|YES)
+        if [ "${DRY_RUN}" = "true" ]; then
+          log_dry "Would create directory '${resolved_path}'"
+          printf '%s\n' "${resolved_path}"
+          return 0
+        fi
+        mkdir -p "${resolved_path}"
+        resolved_path="$(cd "${resolved_path}" && pwd)"
+        printf '%s\n' "${resolved_path}"
+        return 0
+        ;;
+      *)
+        log_warn "Please enter an existing project directory."
+        ;;
+    esac
+  done
+}
+
+select_agent() {
+  local scope="$1"
+  printf '\n%sSelect Agent%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}" >&2
+  printf '  %s1)%s Google Antigravity  %s(Primary — %s)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "$([ "${scope}" = "global" ] && echo "~/.gemini/config/skills" || echo ".agents/skills")" "${C_RESET}" >&2
+  printf '  %s2)%s OpenAI Codex        %s(Secondary — %s)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "$([ "${scope}" = "global" ] && echo "~/.agents/skills" || echo ".agents/skills")" "${C_RESET}" >&2
+  printf '  %s3)%s OpenCode            %s(Secondary — %s)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "$([ "${scope}" = "global" ] && echo "~/.config/opencode/skills" || echo ".opencode/skills")" "${C_RESET}" >&2
+  printf '  %s4)%s Claude Code         %s(Secondary — %s)%s\n\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "$([ "${scope}" = "global" ] && echo "~/.claude/skills" || echo ".claude/skills")" "${C_RESET}" >&2
+
+  while true; do
+    local choice
+    choice="$(prompt_read "Choose agent (1-4)" "1")"
+    case "${choice}" in
+      1|antigravity) printf 'antigravity\n'; return 0 ;;
+      2|codex) printf 'codex\n'; return 0 ;;
+      3|opencode) printf 'opencode\n'; return 0 ;;
+      4|claude|claude-code) printf 'claude-code\n'; return 0 ;;
+      *) log_warn "Invalid choice '${choice}'. Enter 1-4." ;;
+    esac
+  done
+}
+
+print_categories() {
+  python3 - "${BUILDKRE_CATALOG_SKILLS}" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    skills = json.load(f).get("skills", [])
+counts = {}
+verified = {}
+for s in skills:
+    cat = s.get("category", "other")
+    counts[cat] = counts.get(cat, 0) + 1
+    if s.get("status") == "verified":
+        verified[cat] = verified.get(cat, 0) + 1
+order = ["planning", "design", "engineering", "security", "documentation", "animation"]
+cats = [c for c in order if c in counts] + sorted(c for c in counts if c not in order)
+for idx, cat in enumerate(cats, 1):
+    print(f"{idx}|{cat}|{verified.get(cat, 0)}|{counts[cat]}")
+PY
+}
+
+print_skills_catalog() {
+  python3 - "${BUILDKRE_CATALOG_SKILLS}" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    skills = json.load(f).get("skills", [])
+for idx, s in enumerate(skills, 1):
+    notes = []
+    if s.get("status") != "verified":
+        notes.append("UNVERIFIED")
+    if s.get("install_method") == "local-copy":
+        notes.append("custom")
+    if s.get("install_command_global") is None and s.get("status") == "verified":
+        notes.append("project-only")
+    note_str = f" [{', '.join(notes)}]" if notes else ""
+    print(f"{idx}|{s['id']}|{s['name']}|{s['category']}{note_str}")
+PY
+}
+
+select_skills() {
+  printf '\n%sSelect Skills%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}" >&2
+  printf '  %s1)%s All verified skills  %s(recommended full stack)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+  printf '  %s2)%s By category          %s(planning, design, engineering, security, documentation, animation)%s\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+  printf '  %s3)%s Pick specific skills %s(choose one or more by number or ID)%s\n\n' "${C_BOLD}" "${C_RESET}" "${C_DIM}" "${C_RESET}" >&2
+
+  while true; do
+    local mode_choice
+    mode_choice="$(prompt_read "Choose skill selection mode (1-3)" "1")"
+    case "${mode_choice}" in
+      1|all)
+        printf 'all|\n'
+        return 0
+        ;;
+      2|category)
+        printf '\n%sAvailable Categories:%s\n' "${C_BOLD}" "${C_RESET}" >&2
+        local cat_lines
+        cat_lines="$(print_categories)"
+        while IFS='|' read -r idx cat v_cnt t_cnt; do
+          printf '  %s%2s)%s %-14s %s(%s/%s verified)%s\n' "${C_BOLD}" "${idx}" "${C_RESET}" "${cat}" "${C_DIM}" "${v_cnt}" "${t_cnt}" "${C_RESET}" >&2
+        done <<EOF
+${cat_lines}
+EOF
+        printf '\n' >&2
+        while true; do
+          local cat_input selected_cat
+          cat_input="$(prompt_read "Choose category number or name")"
+          selected_cat="$(python3 - "${cat_lines}" "${cat_input}" <<'PY'
+import sys
+lines = sys.argv[1].strip().splitlines()
+inp = sys.argv[2].strip().lower()
+for line in lines:
+    idx, cat, _, _ = line.split("|")
+    if inp == idx or inp == cat.lower():
+        print(cat)
+        sys.exit(0)
+sys.exit(1)
+PY
+)" || true
+          if [ -n "${selected_cat}" ]; then
+            printf 'category|%s\n' "${selected_cat}"
+            return 0
+          fi
+          log_warn "Unknown category '${cat_input}'. Try again."
+        done
+        ;;
+      3|skill|skills)
+        printf '\n%sAvailable Skills:%s\n' "${C_BOLD}" "${C_RESET}" >&2
+        local skill_lines
+        skill_lines="$(print_skills_catalog)"
+        while IFS='|' read -r idx sid sname scat; do
+          printf '  %s%2s)%s %-30s %s(%s — %s)%s\n' "${C_BOLD}" "${idx}" "${C_RESET}" "${sid}" "${C_DIM}" "${sname}" "${scat}" "${C_RESET}" >&2
+        done <<EOF
+${skill_lines}
+EOF
+        printf '\n' >&2
+        while true; do
+          local raw_picks resolved_picks
+          raw_picks="$(prompt_read "Enter skill numbers or IDs (comma or space separated)")"
+          resolved_picks="$(python3 - "${skill_lines}" "${raw_picks}" <<'PY'
+import re, sys
+lines = sys.argv[1].strip().splitlines()
+tokens = [t for t in re.split(r'[\s,]+', sys.argv[2].strip()) if t]
+if not tokens:
+    sys.exit(1)
+by_idx = {}
+by_id = {}
+for line in lines:
+    idx, sid, _, _ = line.split("|", 3)
+    by_idx[idx] = sid
+    by_id[sid] = sid
+chosen = []
+for tok in tokens:
+    if tok in by_idx:
+        sid = by_idx[tok]
+    elif tok in by_id:
+        sid = by_id[tok]
+    else:
+        sys.stderr.write(f"Unknown skill selection: {tok}\n")
+        sys.exit(2)
+    if sid not in chosen:
+        chosen.append(sid)
+print(" ".join(chosen))
+PY
+)" || true
+          if [ -n "${resolved_picks}" ]; then
+            printf 'skills|%s\n' "${resolved_picks}"
+            return 0
+          fi
+          log_warn "Please enter valid skill numbers or IDs."
+        done
+        ;;
+      *)
+        log_warn "Invalid choice '${mode_choice}'. Enter 1-3."
+        ;;
+    esac
+  done
+}
+
+run_interactive() {
+  require_python3
+  print_banner
+
+  if [ "${DRY_RUN}" = "true" ]; then
+    log_info "Running in DRY-RUN mode (no files will be modified)."
+    printf '\n'
+  fi
+
+  local op
+  op="$(select_operation)"
+  if [ "${op}" = "exit" ]; then
+    log_info "Goodbye."
+    exit 0
+  fi
+
+  local scope="project"
+  local project_dir
+  project_dir="$(pwd)"
+  local agent="antigravity"
+
+  if [ "${op}" = "global" ]; then
+    scope="global"
+    agent="$(select_agent "${scope}")"
+  elif [ "${op}" = "project" ]; then
+    scope="project"
+    project_dir="$(select_project_dir)"
+    agent="$(select_agent "${scope}")"
+  else
+    printf '\n%sSelect Target Scope%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+    printf '  %s1)%s Project scope\n' "${C_BOLD}" "${C_RESET}"
+    printf '  %s2)%s Global scope\n\n' "${C_BOLD}" "${C_RESET}"
+    local sc_choice
+    sc_choice="$(prompt_read "Choose scope (1-2)" "1")"
+    if [ "${sc_choice}" = "2" ] || [ "${sc_choice}" = "global" ]; then
+      scope="global"
+    else
+      scope="project"
+      project_dir="$(select_project_dir)"
+    fi
+    agent="$(select_agent "${scope}")"
+  fi
+
+  local target_dir
+  target_dir="$(resolve_skills_dir "${scope}" "${project_dir}" "${agent}")"
+
+  if [ "${op}" = "verify" ]; then
+    printf '\n%s── Verify Compatibility ──%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+    "${REPO_ROOT}/scripts/verify.sh" --agent "${agent}" --scope "${scope}" --project-dir "${project_dir}"
+    printf '\n%s[READY]%s Verification finished for %s (%s scope).\n' "${C_GREEN}${C_BOLD}" "${C_RESET}" "${agent}" "${scope}"
+    return 0
+  fi
+
+  if [ "${op}" = "update" ]; then
+    local update_args=(--agent "${agent}" --scope "${scope}" --project-dir "${project_dir}")
+    [ "${DRY_RUN}" = "true" ] && update_args+=(--dry-run)
+    printf '\n%s── Update Managed Skills ──%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+    "${REPO_ROOT}/scripts/update.sh" "${update_args[@]}"
+    printf '\n%s── Verify Compatibility ──%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+    "${REPO_ROOT}/scripts/verify.sh" --agent "${agent}" --scope "${scope}" --project-dir "${project_dir}"
+    printf '\n%s[READY]%s Skills updated and verified in %s.\n' "${C_GREEN}${C_BOLD}" "${C_RESET}" "${target_dir}"
+    return 0
+  fi
+
+  if [ "${op}" = "uninstall" ]; then
+    local uninstall_args=(--all --agent "${agent}" --scope "${scope}" --project-dir "${project_dir}")
+    local confirm_rm
+    confirm_rm="$(prompt_read "Remove all Buildkre-managed skills in '${target_dir}'? (y/N)" "N")"
+    case "${confirm_rm}" in
+      y|Y|yes|YES)
+        [ "${DRY_RUN}" = "true" ] && uninstall_args+=(--dry-run)
+        "${REPO_ROOT}/scripts/uninstall.sh" "${uninstall_args[@]}"
+        ;;
+      *)
+        log_info "Uninstall cancelled."
+        ;;
+    esac
+    return 0
+  fi
+
+  # Install flow (Global or Project)
+  local selection sel_mode sel_val
+  selection="$(select_skills)"
+  sel_mode="${selection%%|*}"
+  sel_val="${selection#*|}"
+
+  printf '\n%s── Installation Plan ──%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+  printf '  Operation  : %s\n' "$([ "${scope}" = "global" ] && echo "Global Install" || echo "Project Install")"
+  if [ "${scope}" = "project" ]; then
+    printf '  Project    : %s\n' "${project_dir}"
+  fi
+  printf '  Agent      : %s\n' "${agent}"
+  printf '  Target Dir : %s\n' "${target_dir}"
+  printf '  Skills     : %s%s\n' "${sel_mode}" "$([ -n "${sel_val}" ] && echo " (${sel_val})" || echo "")"
+  printf '\n'
+
+  local run_dry="${DRY_RUN}"
+  if [ "${run_dry}" != "true" ]; then
+    local action_ans
+    action_ans="$(prompt_read "Proceed with [I]nstall, [D]ry-run preview, or [C]ancel?" "I")"
+    case "${action_ans}" in
+      i|I|install|y|Y|yes) run_dry="false" ;;
+      d|D|dry|dry-run)     run_dry="true" ;;
+      *)
+        log_info "Installation cancelled."
+        exit 0
+        ;;
+    esac
+  fi
+
+  printf '\n%s── Installation ──%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+  local common_args=(--agent "${agent}" --scope "${scope}" --project-dir "${project_dir}")
+  [ "${run_dry}" = "true" ] && common_args+=(--dry-run)
+
+  local install_rc=0
+  if [ "${sel_mode}" = "all" ]; then
+    "${REPO_ROOT}/scripts/install.sh" --all "${common_args[@]}" || install_rc=$?
+  elif [ "${sel_mode}" = "category" ]; then
+    "${REPO_ROOT}/scripts/install.sh" --category "${sel_val}" "${common_args[@]}" || install_rc=$?
+  else
+    local sid
+    for sid in ${sel_val}; do
+      "${REPO_ROOT}/scripts/install.sh" --skill "${sid}" "${common_args[@]}" || install_rc=$?
+    done
+  fi
+
+  printf '\n%s── Verify Compatibility ──%s\n' "${C_BOLD}${C_CYAN}" "${C_RESET}"
+  local verify_rc=0
+  "${REPO_ROOT}/scripts/verify.sh" --agent "${agent}" --scope "${scope}" --project-dir "${project_dir}" || verify_rc=$?
+
+  printf '\n%s── Ready to Use ──%s\n' "${C_BOLD}${C_GREEN}" "${C_RESET}"
+  if [ "${run_dry}" = "true" ]; then
+    log_ok "Dry-run preview complete. Re-run ./buildkre without --dry-run to apply."
+  elif [ "${install_rc}" -eq 0 ] && [ "${verify_rc}" -eq 0 ]; then
+    log_ok "Installation and compatibility verification succeeded!"
+    log_info "Skills location : ${target_dir}"
+    log_info "Update anytime  : ./scripts/update.sh --agent ${agent} --scope ${scope}"
+    log_info "Security tools  : ./tools/security/install-security-tools.sh"
+  else
+    log_warn "Completed with warnings/errors (install_rc=${install_rc}, verify_rc=${verify_rc}). Review output above."
+    return 1
+  fi
+}
+
+DRY_RUN="false"
+
+if [ $# -gt 0 ]; then
+  case "$1" in
+    --help|-h|help)
+      usage
+      exit 0
+      ;;
+    --dry-run)
+      DRY_RUN="true"
+      shift
+      if [ $# -gt 0 ]; then
+        log_error "Unexpected argument after --dry-run: $1"
+        usage
+        exit 1
+      fi
+      ;;
+    install)
+      shift
+      exec "${REPO_ROOT}/scripts/install.sh" "$@"
+      ;;
+    verify)
+      shift
+      exec "${REPO_ROOT}/scripts/verify.sh" "$@"
+      ;;
+    update)
+      shift
+      exec "${REPO_ROOT}/scripts/update.sh" "$@"
+      ;;
+    uninstall)
+      shift
+      exec "${REPO_ROOT}/scripts/uninstall.sh" "$@"
+      ;;
+    *)
+      log_error "Unknown option or subcommand: $1"
+      usage
+      exit 1
+      ;;
+  esac
+fi
+
+run_interactive

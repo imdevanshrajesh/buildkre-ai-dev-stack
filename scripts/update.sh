@@ -16,6 +16,7 @@ Never modifies unrelated/unmanaged skills.
 
 Options:
   --skill <id>          Update only a single managed skill
+  --agent <id>          antigravity (default), codex, opencode, or claude-code
   --scope <scope>       project (default) or global
   --project-dir <path>  Target project directory (default: current directory)
   --dry-run             Preview update actions without modifying files
@@ -24,6 +25,7 @@ EOF
 }
 
 SINGLE_SKILL=""
+AGENT="antigravity"
 SCOPE="project"
 PROJECT_DIR="$(pwd)"
 DRY_RUN="false"
@@ -31,6 +33,7 @@ DRY_RUN="false"
 while [ $# -gt 0 ]; do
   case "$1" in
     --skill)       SINGLE_SKILL="${2:-}"; shift 2 ;;
+    --agent)       AGENT="${2:-}"; shift 2 ;;
     --scope)       SCOPE="${2:-}"; shift 2 ;;
     --project-dir) PROJECT_DIR="${2:-}"; shift 2 ;;
     --dry-run)     DRY_RUN="true"; shift ;;
@@ -40,7 +43,7 @@ while [ $# -gt 0 ]; do
 done
 
 require_python3
-SKILLS_DIR="$(resolve_skills_dir "${SCOPE}" "${PROJECT_DIR}")"
+SKILLS_DIR="$(resolve_skills_dir "${SCOPE}" "${PROJECT_DIR}" "${AGENT}")"
 
 if [ ! -f "${SKILLS_DIR}/.buildkre-manifest.json" ]; then
   log_info "No Buildkre manifest found in '${SKILLS_DIR}'. Nothing to update."
@@ -64,7 +67,7 @@ fi
 
 for sid in ${TARGETS}; do
   log_info "Updating managed skill '${sid}'..."
-  extra_args=(--skill "${sid}" --scope "${SCOPE}" --project-dir "${PROJECT_DIR}" --force)
+  extra_args=(--skill "${sid}" --agent "${AGENT}" --scope "${SCOPE}" --project-dir "${PROJECT_DIR}" --force)
   if [ "${DRY_RUN}" = "true" ]; then
     extra_args+=(--dry-run)
   fi

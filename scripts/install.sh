@@ -19,8 +19,8 @@ Selection (choose one):
   --skill <id>          Install a single Agent Skill by ID (e.g. grill-me, frontend-design)
 
 Options:
-  --scope <scope>       Target scope: project (default: <project>/.agents/skills)
-                        or global (~/.gemini/config/skills)
+  --agent <id>          Target agent: antigravity (default), codex, opencode, or claude-code
+  --scope <scope>       Target scope: project (default) or global
   --project-dir <path>  Target project directory for --scope project (default: current directory)
   --dry-run             Show planned actions without modifying any files
   --force               Overwrite an already installed Buildkre-managed skill
@@ -35,6 +35,7 @@ EOF
 
 MODE=""
 TARGET_VALUE=""
+AGENT="antigravity"
 SCOPE="project"
 PROJECT_DIR="$(pwd)"
 DRY_RUN="false"
@@ -56,6 +57,11 @@ while [ $# -gt 0 ]; do
       MODE="skill"
       TARGET_VALUE="${2:-}"
       [ -n "${TARGET_VALUE}" ] || { log_error "--skill requires a value"; exit 1; }
+      shift 2
+      ;;
+    --agent)
+      AGENT="${2:-}"
+      [ -n "${AGENT}" ] || { log_error "--agent requires 'antigravity', 'codex', 'opencode', or 'claude-code'"; exit 1; }
       shift 2
       ;;
     --scope)
@@ -124,7 +130,8 @@ SKILL_IDS="$(query_skill_ids "${MODE}" "${TARGET_VALUE}")" || {
   exit 1
 }
 
-SKILLS_DIR="$(resolve_skills_dir "${SCOPE}" "${PROJECT_DIR}")"
+SKILLS_DIR="$(resolve_skills_dir "${SCOPE}" "${PROJECT_DIR}" "${AGENT}")"
+log_info "Target agent: ${AGENT}"
 log_info "Target scope: ${SCOPE}"
 log_info "Target directory: ${SKILLS_DIR}"
 if [ "${DRY_RUN}" = "true" ]; then
@@ -192,7 +199,7 @@ install_one_skill() {
     mkdir -p "${SKILLS_DIR}"
     rm -rf "${dest_dir}"
     cp -R "${local_src}" "${dest_dir}"
-    record_managed_skill "${SKILLS_DIR}" "${sid}" "${repo}" "${method}" "${SCOPE}"
+    record_managed_skill "${SKILLS_DIR}" "${sid}" "${repo}" "${method}" "${SCOPE}" "${AGENT}"
     log_ok "Installed custom skill '${sid}' -> ${dest_dir}"
     INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
     return 0
@@ -203,6 +210,17 @@ install_one_skill() {
     cmd="$(get_skill_field "${sid}" "install_command_global")"
   else
     cmd="$(get_skill_field "${sid}" "install_command_project")"
+  fi
+
+  if [ "${method}" = "vercel-skills-cli" ] && [ "${AGENT}" != "antigravity" ] && [ -n "${cmd}" ]; then
+    cmd="${cmd//-a antigravity/-a ${AGENT}}"
+  elif [ "${method}" = "dedicated-cli" ] && [ -n "${cmd}" ]; then
+    local mapped_ai="${AGENT}"
+    if [ "${AGENT}" = "claude-code" ]; then
+      mapped_ai="claude"
+    fi
+    cmd="${cmd//--ai antigravity/--ai ${mapped_ai}}"
+    cmd="${cmd//--providers=antigravity/--providers=${mapped_ai}}"
   fi
 
   if [ -z "${cmd}" ]; then
@@ -221,8 +239,8 @@ install_one_skill() {
   log_info "Installing '${sid}' from upstream (${repo})..."
   mkdir -p "${SKILLS_DIR}"
   if (cd "${PROJECT_DIR}" && eval "${cmd}"); then
-    record_managed_skill "${SKILLS_DIR}" "${sid}" "${repo}" "${method}" "${SCOPE}"
-    log_ok "Installed '${sid}' (${SCOPE} scope)"
+    record_managed_skill "${SKILLS_DIR}" "${sid}" "${repo}" "${method}" "${SCOPE}" "${AGENT}"
+    log_ok "Installed '${sid}' (${AGENT}, ${SCOPE} scope)"
     INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
   else
     log_error "Upstream installation command failed for '${sid}': ${cmd}"

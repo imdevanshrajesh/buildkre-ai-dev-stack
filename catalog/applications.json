@@ -1,0 +1,288 @@
+{
+  "schema_version": "1.0.0",
+  "last_verified": "2026-12-20",
+  "note": "Curated external applications directory. Buildkre lists official download links and verified platforms only; it does not install, update, or manage these desktop applications.",
+  "categories": [
+    "Browsing & Life",
+    "Coding & AI",
+    "Tools & Utilities",
+    "Research",
+    "Drawing & Animation",
+    "Recording & Editing",
+    "Music",
+    "Notes & Productivity"
+  ],
+  "applications": [
+    {
+      "id": "brave-browser",
+      "name": "Brave Browser",
+      "category": "Browsing & Life",
+      "description": "Chromium-based web browser with built-in tracker and ad blocking.",
+      "url": "https://brave.com/download/",
+      "domain": "brave.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "google-antigravity",
+      "name": "Google Antigravity",
+      "category": "Coding & AI",
+      "description": "AI agent coding environment (App, IDE, and CLI) with native SKILL.md and MCP support.",
+      "url": "https://antigravity.google/download",
+      "domain": "antigravity.google",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "visual-studio-code",
+      "name": "Visual Studio Code",
+      "category": "Coding & AI",
+      "description": "Extensible source code editor with integrated terminal, debugging, and Git workflows.",
+      "url": "https://code.visualstudio.com/",
+      "domain": "code.visualstudio.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "warp-terminal",
+      "name": "Warp Terminal",
+      "category": "Coding & AI",
+      "description": "GPU-accelerated terminal emulator with block-based command navigation and workflows.",
+      "url": "https://www.warp.dev/",
+      "domain": "warp.dev",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "termius",
+      "name": "Termius",
+      "category": "Coding & AI",
+      "description": "Cross-platform SSH, SFTP, and server management client with synced host configs.",
+      "url": "https://termius.com/download/macos",
+      "domain": "termius.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "category": "Coding & AI",
+      "description": "Local runtime and CLI for downloading and serving open-weight language models.",
+      "url": "https://ollama.com/download",
+      "domain": "ollama.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "category": "Coding & AI",
+      "description": "Official OpenAI desktop client for ChatGPT conversations and companion shortcuts.",
+      "url": "https://chatgpt.com/download/",
+      "domain": "chatgpt.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "orbstack",
+      "name": "OrbStack",
+      "category": "Tools & Utilities",
+      "description": "Fast, lightweight Docker container and Linux virtual machine runtime built for macOS.",
+      "url": "https://orbstack.dev/download",
+      "domain": "orbstack.dev",
+      "platforms": ["macOS"],
+      "platform_verified": true
+    },
+    {
+      "id": "utm",
+      "name": "UTM",
+      "category": "Tools & Utilities",
+      "description": "QEMU and Apple Hypervisor-based virtual machine host for running Linux, Windows, and macOS guests.",
+      "url": "https://mac.getutm.app/",
+      "domain": "mac.getutm.app",
+      "platforms": ["macOS"],
+      "platform_verified": true
+    },
+    {
+      "id": "twingate",
+      "name": "Twingate",
+      "category": "Tools & Utilities",
+      "description": "Zero-trust network access client for connecting securely to private services and VPCs.",
+      "url": "https://www.twingate.com/download",
+      "domain": "twingate.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "cloudflare-warp",
+      "name": "Cloudflare WARP",
+      "category": "Tools & Utilities",
+      "description": "Encrypted DNS and WireGuard-based network client for secure internet routing.",
+      "url": "https://one.one.one.one/",
+      "domain": "one.one.one.one",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "github-desktop",
+      "name": "GitHub Desktop",
+      "category": "Tools & Utilities",
+      "description": "Visual Git client for reviewing diffs, managing branches, and opening GitHub pull requests.",
+      "url": "https://desktop.github.com/download/",
+      "domain": "desktop.github.com",
+      "platforms": ["macOS", "Windows"],
+      "platform_verified": true,
+      "platform_notes": "Official builds target macOS and Windows; community Linux forks/Flatpaks exist separately."
+    },
+    {
+      "id": "appcleaner",
+      "name": "AppCleaner",
+      "category": "Tools & Utilities",
+      "description": "Lightweight macOS utility that removes leftover preference and support files when deleting apps.",
+      "url": "https://formulae.brew.sh/cask/appcleaner",
+      "domain": "freemacsoft.net",
+      "platforms": ["macOS"],
+      "platform_verified": true
+    },
+    {
+      "id": "clop",
+      "name": "Clop",
+      "category": "Tools & Utilities",
+      "description": "macOS clipboard, image, video, and PDF optimizer for compressing media assets quickly.",
+      "url": "https://lowtechguys.com/clop/",
+      "domain": "lowtechguys.com",
+      "platforms": ["macOS"],
+      "platform_verified": true
+    },
+    {
+      "id": "zotero",
+      "name": "Zotero",
+      "category": "Research",
+      "description": "Open-source reference manager for collecting, annotating, and citing papers and technical sources.",
+      "url": "https://www.zotero.org/download/",
+      "domain": "zotero.org",
+      "platforms": ["macOS", "Windows", "Linux", "Web"],
+      "platform_verified": true
+    },
+    {
+      "id": "notebooklm",
+      "name": "NotebookLM",
+      "category": "Research",
+      "description": "Google AI research notebook for synthesizing uploaded docs, PDFs, and source materials.",
+      "url": "https://notebooklm.google.com/",
+      "domain": "notebooklm.google.com",
+      "platforms": ["Web"],
+      "platform_verified": true
+    },
+    {
+      "id": "cavalry",
+      "name": "Cavalry",
+      "category": "Drawing & Animation",
+      "description": "Procedural 2D animation and motion design software for data-driven graphics and UI motion.",
+      "url": "https://cavalry.studio/en/",
+      "domain": "cavalry.studio",
+      "platforms": ["macOS", "Windows"],
+      "platform_verified": true
+    },
+    {
+      "id": "affinity",
+      "name": "Affinity",
+      "category": "Drawing & Animation",
+      "description": "Vector illustration, photo editing, and page layout suite for macOS and Windows.",
+      "url": "https://www.affinity.studio/",
+      "domain": "affinity.studio",
+      "platforms": ["macOS", "Windows"],
+      "platform_verified": true
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "category": "Drawing & Animation",
+      "description": "Collaborative visual design platform for presentations, social assets, and quick graphics.",
+      "url": "https://www.canva.com/",
+      "domain": "canva.com",
+      "platforms": ["Web", "macOS", "Windows"],
+      "platform_verified": true
+    },
+    {
+      "id": "krita",
+      "name": "Krita",
+      "category": "Drawing & Animation",
+      "description": "Open-source digital painting, illustration, and frame-by-frame 2D animation application.",
+      "url": "https://krita.org/en/download/",
+      "domain": "krita.org",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "huion-tablet-hs610",
+      "name": "Huion Tablet HS610",
+      "category": "Drawing & Animation",
+      "description": "Official tablet driver and pen pressure configuration software for Huion HS610 drawing tablets.",
+      "url": "https://www.huion.com/download",
+      "domain": "huion.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "category": "Drawing & Animation",
+      "description": "Open-source 3D creation suite for modeling, rigging, animation, rendering, and MCP automation.",
+      "url": "https://www.blender.org/download/",
+      "domain": "blender.org",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "obs-studio",
+      "name": "OBS Studio",
+      "category": "Recording & Editing",
+      "description": "Open-source screen recording and live streaming studio with multi-source scene compositing.",
+      "url": "https://obsproject.com/download",
+      "domain": "obsproject.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "davinci-resolve",
+      "name": "DaVinci Resolve",
+      "category": "Recording & Editing",
+      "description": "Non-linear video editor, color grading suite, and Fusion motion/audio post-production tool.",
+      "url": "https://www.blackmagicdesign.com/ae/products/davinciresolve",
+      "domain": "blackmagicdesign.com",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "category": "Music",
+      "description": "Audio streaming desktop client and web player for music and podcasts.",
+      "url": "https://www.spotify.com/us/download/",
+      "domain": "spotify.com",
+      "platforms": ["macOS", "Windows", "Linux", "Web"],
+      "platform_verified": true
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "Notes & Productivity",
+      "description": "Connected workspace for engineering docs, project wikis, tasks, and relational databases.",
+      "url": "https://www.notion.com/desktop",
+      "domain": "notion.com",
+      "platforms": ["macOS", "Windows", "Web"],
+      "platform_verified": true
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "category": "Notes & Productivity",
+      "description": "Local-first Markdown knowledge base with backlinks, graph view, and extensible vault plugins.",
+      "url": "https://obsidian.md/",
+      "domain": "obsidian.md",
+      "platforms": ["macOS", "Windows", "Linux"],
+      "platform_verified": true
+    }
+  ]
+}

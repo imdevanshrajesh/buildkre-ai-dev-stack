@@ -38,10 +38,16 @@ assert_fail() {
 echo "=== Running Buildkre AI Developer Stack Test Suite ==="
 echo "Isolated temp dir: ${TMP_DIR}"
 
-# 1. Bash syntax checks on all scripts
-for s in "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
+# 1. Syntax checks on all scripts, ./buildkre, and scripts/buildkre.mjs
+for s in "${REPO_ROOT}"/buildkre "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
   assert_ok "Bash syntax check: $(basename "${s}")" bash -n "${s}"
 done
+if command -v node >/dev/null 2>&1; then
+  assert_ok "Node.js syntax check: buildkre.mjs" node --check "${REPO_ROOT}/scripts/buildkre.mjs"
+  for m in "${REPO_ROOT}"/packages/*/*.mjs; do
+    assert_ok "Node.js syntax check: $(basename "${m}")" node --check "${m}"
+  done
+fi
 
 # 2. Verify script passes on repo catalogs and custom SKILL.md files
 assert_ok "verify.sh validates catalogs and custom skills" \
@@ -99,11 +105,33 @@ assert_fail "install.sh rejects Development Tool (playwright) as Agent Skill" \
 assert_fail "install.sh rejects MCP Server (chrome-devtools-mcp) as Agent Skill" \
   "${REPO_ROOT}/scripts/install.sh" --skill chrome-devtools-mcp --project-dir "${TMP_DIR}/proj_custom"
 
-# 9. Safely skip unverified skill (research) without failing
-assert_ok "install.sh safely skips unverified skill 'research'" \
-  "${REPO_ROOT}/scripts/install.sh" --skill research --project-dir "${TMP_DIR}/proj_custom"
-assert_ok "unverified skill 'research' was NOT installed" \
-  test ! -d "${TMP_DIR}/proj_custom/.agents/skills/research"
+# 9. Safely skip unverified skill without failing (via isolated temp catalog)
+cat > "${TMP_DIR}/unverified-skills.json" <<'JSON'
+{
+  "schema_version": "1.0.0",
+  "skills": [
+    {
+      "id": "unverified-demo",
+      "name": "Unverified Demo",
+      "category": "planning",
+      "status": "unverified",
+      "repository": "https://github.com/example/unverified",
+      "install_method": "unverified",
+      "purpose": "Synthetic fixture for testing unverified skill skipping.",
+      "license": "MIT",
+      "dependencies": []
+    }
+  ]
+}
+JSON
+assert_ok "install.sh safely skips unverified skill 'unverified-demo'" \
+  env BUILDKRE_CATALOG_SKILLS="${TMP_DIR}/unverified-skills.json" \
+  "${REPO_ROOT}/scripts/install.sh" --skill unverified-demo --project-dir "${TMP_DIR}/proj_custom"
+assert_ok "unverified skill 'unverified-demo' was NOT installed" \
+  test ! -d "${TMP_DIR}/proj_custom/.agents/skills/unverified-demo"
+assert_ok "./buildkre install safely skips unverified skill 'unverified-demo'" \
+  env BUILDKRE_CATALOG_SKILLS="${TMP_DIR}/unverified-skills.json" \
+  "${REPO_ROOT}/buildkre" install --skill unverified-demo --project-dir "${TMP_DIR}/proj_custom"
 
 # 10. Update managed skill
 assert_ok "update.sh updates managed skill cleanly" \
@@ -137,6 +165,66 @@ for match in re.finditer(r'\[[^\]]+\]\(([^)]+)\)', text):
         print(f"Broken link in README.md: {target}", file=sys.stderr)
         sys.exit(1)
 PY
+
+# 14. Interactive ./buildkre CLI & multi-agent support checks
+assert_ok "./buildkre --help succeeds" "${REPO_ROOT}/buildkre" --help
+assert_ok "./buildkre verify subcommand succeeds" \
+  "${REPO_ROOT}/buildkre" verify --scope project --project-dir "${TMP_DIR}/proj1"
+
+mkdir -p "${TMP_DIR}/proj_claude"
+assert_ok "install.sh --agent claude-code installs custom skill into .claude/skills" \
+  "${REPO_ROOT}/scripts/install.sh" --skill buildkre-project-documentation --agent claude-code --project-dir "${TMP_DIR}/proj_claude"
+assert_ok "Claude Code SKILL.md exists at .claude/skills/buildkre-project-documentation/SKILL.md" \
+  test -f "${TMP_DIR}/proj_claude/.claude/skills/buildkre-project-documentation/SKILL.md"
+assert_ok "verify.sh --agent claude-code passes" \
+  "${REPO_ROOT}/scripts/verify.sh" --agent claude-code --project-dir "${TMP_DIR}/proj_claude"
+
+mkdir -p "${TMP_DIR}/proj_wizard"
+assert_ok "./buildkre interactive Skills -> Project Install installs custom skill and verifies" \
+  bash -c 'printf "1\n2\n%s\n1\n3\nbuildkre-project-documentation\nI\n" "$1" | "$2/buildkre"' _ "${TMP_DIR}/proj_wizard" "${REPO_ROOT}"
+assert_ok "./buildkre interactive install created SKILL.md" \
+  test -f "${TMP_DIR}/proj_wizard/.agents/skills/buildkre-project-documentation/SKILL.md"
+assert_ok "./buildkre --dry-run interactive Skills -> Global Install succeeds" \
+  bash -c 'printf "1\n1\n1\n1\n" | "$1/buildkre" --dry-run' _ "${REPO_ROOT}"
+assert_ok "BUILDKRE_FORCE_BASH=1 ./buildkre --dry-run interactive Global Install succeeds" \
+  bash -c 'printf "1\n1\n1\n" | BUILDKRE_FORCE_BASH=1 "$1/buildkre" --dry-run' _ "${REPO_ROOT}"
+
+# 15. OpenCode & Codex agent compatibility + Docker Sandboxes + Catalogue validation
+mkdir -p "${TMP_DIR}/proj_opencode"
+assert_ok "install.sh --agent opencode installs custom skill into .opencode/skills" \
+  "${REPO_ROOT}/buildkre" install --skill buildkre-project-documentation --agent opencode --project-dir "${TMP_DIR}/proj_opencode"
+assert_ok "OpenCode SKILL.md exists at .opencode/skills/buildkre-project-documentation/SKILL.md" \
+  test -f "${TMP_DIR}/proj_opencode/.opencode/skills/buildkre-project-documentation/SKILL.md"
+assert_ok "verify.sh --agent opencode passes" \
+  "${REPO_ROOT}/buildkre" verify --agent opencode --project-dir "${TMP_DIR}/proj_opencode"
+
+mkdir -p "${TMP_DIR}/proj_codex"
+assert_ok "install.sh --agent codex installs custom skill into .agents/skills" \
+  "${REPO_ROOT}/buildkre" install --skill buildkre-project-documentation --agent codex --project-dir "${TMP_DIR}/proj_codex"
+assert_ok "verify.sh --agent codex passes" \
+  "${REPO_ROOT}/buildkre" verify --agent codex --project-dir "${TMP_DIR}/proj_codex"
+
+assert_ok "docker-sandbox status succeeds" \
+  "${REPO_ROOT}/buildkre" docker-sandbox status
+assert_ok "docker-sandbox install --dry-run succeeds" \
+  "${REPO_ROOT}/buildkre" docker-sandbox install --dry-run
+
+cat > "${TMP_DIR}/fake-sbx" <<'SH'
+#!/usr/bin/env bash
+echo "sbx version 0.1.0-test"
+SH
+chmod +x "${TMP_DIR}/fake-sbx"
+assert_ok "docker-sandbox verify passes when sbx binary is present" \
+  env BUILDKRE_SBX_BIN="${TMP_DIR}/fake-sbx" "${REPO_ROOT}/buildkre" docker-sandbox verify
+
+assert_ok "Shared catalogue validator passes on all 5 catalogs" \
+  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => { const c = m.loadCatalogue(); if (c.applications.applications.length !== 27) process.exit(1); })"
+
+cat > "${TMP_DIR}/bad-apps.json" <<'JSON'
+{ "categories": ["Coding & AI"], "applications": [{ "id": "bad", "name": "Bad App", "category": "Unknown", "description": "x", "url": "not-a-url", "domain": "x", "platforms": ["macOS"], "platform_verified": false }] }
+JSON
+assert_fail "Shared catalogue validator rejects malformed applications catalog" \
+  node -e "import('node:fs').then(async fs => { const { validateApplicationsCatalog } = await import('${REPO_ROOT}/packages/catalogue/validate.mjs'); validateApplicationsCatalog(JSON.parse(fs.readFileSync('${TMP_DIR}/bad-apps.json','utf8'))); })"
 
 echo ""
 echo "=== Test Summary: PASS=${PASS}, FAIL=${FAIL} ==="

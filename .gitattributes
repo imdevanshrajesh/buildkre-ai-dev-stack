@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+*.sh text eol=lf
+*.mjs text eol=lf
+buildkre text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

@@ -1,0 +1,39 @@
+# Dependencies & package manager caches
+node_modules/
+.npm/
+
+# Next.js & TypeScript build artifacts
+apps/web/.next/
+apps/web/out/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+
+# Vercel deployment state
+.vercel/
+
+# OS & editor stray files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+.tmp/
+
+# Local environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Locally installed third-party agent skills & runtime lockfiles
+# (Installed from upstream via ./buildkre; custom Buildkre skills live under skills/)
+.agent/
+.agents/
+.claude/
+.opencode/
+.impeccable/
+skills-lock.json

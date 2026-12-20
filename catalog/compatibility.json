@@ -22,24 +22,34 @@
         "Never double-nest skill folders (.agents/skills/foo/foo/SKILL.md will not load)."
       ]
     },
-    "claude-code": {
-      "name": "Claude Code",
-      "priority": "future-secondary",
-      "project_skills_dir": ".claude/skills",
-      "global_skills_dir": "~/.claude/skills",
-      "vercel_skills_cli_agent_flag": "claude-code"
-    },
     "codex": {
       "name": "OpenAI Codex",
-      "priority": "future-secondary",
+      "priority": "secondary",
       "project_skills_dir": ".agents/skills",
       "global_skills_dir": "~/.agents/skills",
       "vercel_skills_cli_agent_flag": "codex"
+    },
+    "opencode": {
+      "name": "OpenCode",
+      "priority": "secondary",
+      "project_skills_dir": ".opencode/skills",
+      "global_skills_dir": "~/.config/opencode/skills",
+      "vercel_skills_cli_agent_flag": "opencode",
+      "known_gotchas": [
+        "OpenCode also discovers skills from .agents/skills and .claude/skills as compatibility fallbacks."
+      ]
+    },
+    "claude-code": {
+      "name": "Claude Code",
+      "priority": "secondary",
+      "project_skills_dir": ".claude/skills",
+      "global_skills_dir": "~/.claude/skills",
+      "vercel_skills_cli_agent_flag": "claude-code"
     }
   },
   "runtime_requirements": {
-    "os": "macOS (Apple Silicon & Intel); scripts also tested on Linux bash",
-    "shell": "bash >= 3.2 (macOS default compatible)",
+    "os": "macOS (Apple Silicon & Intel), Windows (Node.js / PowerShell / CMD), and Linux",
+    "shell": "bash >= 3.2 (macOS/Linux) or Node.js >= 20 (cross-platform ./buildkre)",
     "json_parser": "jq (preferred) or python3 (built-in fallback)",
     "node_for_vercel_skills_cli": ">= 22.20",
     "node_for_playwright_and_mcp": ">= 20",

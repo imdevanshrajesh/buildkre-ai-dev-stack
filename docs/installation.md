@@ -1,6 +1,18 @@
 # Installation Guide
 
-## Prerequisites (macOS Primary)
+## Interactive Launcher (`./buildkre`)
+
+Use `./buildkre` (macOS / Linux / Git Bash / PowerShell) or `buildkre` (Windows CMD) for the guided developer environment menu, or pass subcommands directly:
+
+```bash
+./buildkre
+./buildkre --dry-run
+./buildkre install --category design --agent antigravity --scope project
+./buildkre docker-sandbox status
+./buildkre verify
+```
+
+## Prerequisites (macOS, Windows, Linux)
 
 - **macOS** (Apple Silicon or Intel) with Bash 3.2+
 - **Python 3** (`python3`, used for catalog parsing and UI UX Pro Max / Manim)

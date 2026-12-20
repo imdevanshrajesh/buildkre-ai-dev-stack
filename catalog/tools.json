@@ -275,7 +275,7 @@
     {
       "id": "docker",
       "catalog_number": null,
-      "name": "Docker",
+      "name": "Docker Desktop",
       "category": "infrastructure",
       "type": "infrastructure",
       "status": "verified",
@@ -284,6 +284,22 @@
       "latest_version": "Docker Desktop 4.103.0+ (exact Dec 2026 patch UNVERIFIED)",
       "install_macos": "brew install --cask docker-desktop",
       "security_notes": "Do not omit --cask on macOS or only the CLI client installs. Recommended for sandboxing untrusted security audits."
+    },
+    {
+      "id": "docker-sandboxes",
+      "catalog_number": null,
+      "name": "Docker Sandboxes (sbx CLI)",
+      "category": "infrastructure",
+      "type": "cli-tool",
+      "status": "verified",
+      "repository": "https://github.com/docker/sbx-releases",
+      "official_docs": "https://docs.docker.com/sandboxes-cli/install/",
+      "license": "Docker Sandboxes CLI Terms (see docker/sbx-releases)",
+      "latest_version": "Latest via docker/tap/sbx",
+      "install_macos": "brew trust docker/tap && brew install docker/tap/sbx",
+      "install_windows": "winget install Docker.sbx",
+      "install_linux": "curl -fsSL https://get.docker.com | sudo SBX=1 sh",
+      "security_notes": "Runs AI coding agents inside isolated microVMs without requiring Docker Desktop. Local microVMs require macOS Sonoma 14+ (Apple Silicon), Windows 11 x64 + HypervisorPlatform, or Ubuntu 24.04+ with KVM (/dev/kvm); cloud sandboxes run remotely via 'sbx login'."
     }
   ]
 }

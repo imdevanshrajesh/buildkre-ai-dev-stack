@@ -7,15 +7,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib/common.sh
 source "${SCRIPT_DIR}/lib/common.sh"
 
+AGENT="antigravity"
 SCOPE="project"
 PROJECT_DIR="$(pwd)"
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --agent)       AGENT="${2:-}"; shift 2 ;;
     --scope)       SCOPE="${2:-}"; shift 2 ;;
     --project-dir) PROJECT_DIR="${2:-}"; shift 2 ;;
     --help|-h)
-      echo "Usage: ./scripts/verify.sh [--scope project|global] [--project-dir <path>]"
+      echo "Usage: ./scripts/verify.sh [--agent antigravity|codex|opencode|claude-code] [--scope project|global] [--project-dir <path>]"
       exit 0
       ;;
     *)
@@ -113,8 +115,9 @@ else
 fi
 
 echo ""
-echo "=== 4. Installed Skills Audit (${SCOPE} scope) ==="
-SKILLS_DIR="$(resolve_skills_dir "${SCOPE}" "${PROJECT_DIR}")"
+echo "=== 4. Installed Skills Audit (${AGENT}, ${SCOPE} scope) ==="
+SKILLS_DIR="$(resolve_skills_dir "${SCOPE}" "${PROJECT_DIR}" "${AGENT}")"
+LEGACY_DIR="$(resolve_legacy_skills_dir "${SCOPE}" "${PROJECT_DIR}" "${AGENT}")"
 log_info "Checking directory: ${SKILLS_DIR}"
 
 if [ ! -d "${SKILLS_DIR}" ]; then
@@ -126,12 +129,18 @@ else
   else
     for sid in ${MANAGED}; do
       skill_dir="${SKILLS_DIR}/${sid}"
+      legacy_skill_dir=""
+      if [ -n "${LEGACY_DIR}" ]; then
+        legacy_skill_dir="${LEGACY_DIR}/${sid}"
+      fi
       if [ -L "${skill_dir}" ]; then
         log_warn "Skill '${sid}' is a symlink; Antigravity IDE may fail to discover symlinked skills (reinstall with --copy)."
         WARNINGS=$((WARNINGS + 1))
       fi
       if [ -f "${skill_dir}/SKILL.md" ]; then
         log_ok "Managed skill verified: ${sid} (${skill_dir}/SKILL.md)"
+      elif [ -n "${legacy_skill_dir}" ] && [ -f "${legacy_skill_dir}/SKILL.md" ]; then
+        log_ok "Managed skill verified: ${sid} (${legacy_skill_dir}/SKILL.md)"
       elif [ -f "${skill_dir}/${sid}/SKILL.md" ]; then
         log_error "Skill '${sid}' is double-nested (${skill_dir}/${sid}/SKILL.md) and will NOT load in Antigravity!"
         ERRORS=$((ERRORS + 1))

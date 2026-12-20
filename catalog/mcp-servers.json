@@ -61,6 +61,38 @@
         }
       },
       "security_notes": "Exposes 25 default tools (~4.6k tokens of definitions). Use isolated browser contexts, never personal authenticated profiles."
+    },
+    {
+      "id": "blender-mcp",
+      "catalog_number": null,
+      "name": "Blender MCP",
+      "category": "3d-animation",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/ahujasid/mcp-for-blender",
+      "official_docs": "https://www.blender.org/lab/mcp-server/",
+      "license": "MIT (ahujasid/mcp-for-blender)",
+      "latest_version": "Community mcp-for-blender (Blender >=3.0) / Official Blender Lab MCP (Blender >=5.1)",
+      "dependencies": [
+        "uv / uvx",
+        "Blender (>=3.0 for mcp-for-blender, >=5.1 for Blender Lab MCP)"
+      ],
+      "antigravity_support": "configurable",
+      "supported_agents": ["antigravity", "claude-code", "codex", "opencode"],
+      "setup_steps": [
+        "Install uv (macOS/Linux: curl -LsSf https://astral.sh/uv/install.sh | sh, Windows: irm https://astral.sh/uv/install.ps1 | iex).",
+        "Community option: run 'uvx mcp-for-blender setup --yes', enable 'Interface: MCP for Blender' in Blender Preferences -> Add-ons, and click Start MCP Server (port 9876).",
+        "Official Blender 5.1+ option: open Edit -> Preferences -> Get Extensions, install the official MCP extension from Blender Lab, enable Auto Start, and click Start MCP Server (localhost:9876)."
+      ],
+      "mcp_config": {
+        "blender": {
+          "command": "uvx",
+          "args": [
+            "mcp-for-blender"
+          ]
+        }
+      },
+      "security_notes": "Connects over local TCP socket (localhost:9876) and executes Python inside Blender. Only enable in trusted scenes and projects."
     }
   ]
 }

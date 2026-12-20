@@ -6,7 +6,7 @@ set -euo pipefail
 # Resolve repository root reliably without GNU readlink -f
 BUILDKRE_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILDKRE_REPO_ROOT="$(cd "${BUILDKRE_LIB_DIR}/../.." && pwd)"
-BUILDKRE_CATALOG_SKILLS="${BUILDKRE_REPO_ROOT}/catalog/skills.json"
+BUILDKRE_CATALOG_SKILLS="${BUILDKRE_CATALOG_SKILLS:-${BUILDKRE_REPO_ROOT}/catalog/skills.json}"
 BUILDKRE_CATALOG_TOOLS="${BUILDKRE_REPO_ROOT}/catalog/tools.json"
 BUILDKRE_CATALOG_MCP="${BUILDKRE_REPO_ROOT}/catalog/mcp-servers.json"
 
@@ -24,20 +24,76 @@ require_python3() {
   fi
 }
 
-# Resolve target Antigravity skills directory
-# Usage: resolve_skills_dir <scope: project|global> <project_dir>
+# Resolve target agent skills directory
+# Usage: resolve_skills_dir <scope: project|global> <project_dir> [agent: antigravity|claude-code|codex]
 resolve_skills_dir() {
   local scope="$1"
   local project_dir="$2"
+  local agent="${3:-antigravity}"
 
-  if [ "${scope}" = "global" ]; then
-    # Allow override via ANTIGRAVITY_GLOBAL_SKILLS_DIR for isolated testing
-    printf '%s\n' "${ANTIGRAVITY_GLOBAL_SKILLS_DIR:-${HOME}/.gemini/config/skills}"
-  elif [ "${scope}" = "project" ]; then
-    printf '%s\n' "${project_dir%/}/.agents/skills"
+  case "${agent}" in
+    antigravity)
+      if [ "${scope}" = "global" ]; then
+        # Allow override via ANTIGRAVITY_GLOBAL_SKILLS_DIR for isolated testing
+        printf '%s\n' "${ANTIGRAVITY_GLOBAL_SKILLS_DIR:-${HOME}/.gemini/config/skills}"
+      elif [ "${scope}" = "project" ]; then
+        printf '%s\n' "${project_dir%/}/.agents/skills"
+      else
+        log_error "Invalid scope '${scope}'. Expected 'project' or 'global'."
+        exit 1
+      fi
+      ;;
+    claude-code)
+      if [ "${scope}" = "global" ]; then
+        printf '%s\n' "${CLAUDE_GLOBAL_SKILLS_DIR:-${HOME}/.claude/skills}"
+      elif [ "${scope}" = "project" ]; then
+        printf '%s\n' "${project_dir%/}/.claude/skills"
+      else
+        log_error "Invalid scope '${scope}'. Expected 'project' or 'global'."
+        exit 1
+      fi
+      ;;
+    codex)
+      if [ "${scope}" = "global" ]; then
+        printf '%s\n' "${CODEX_GLOBAL_SKILLS_DIR:-${HOME}/.agents/skills}"
+      elif [ "${scope}" = "project" ]; then
+        printf '%s\n' "${project_dir%/}/.agents/skills"
+      else
+        log_error "Invalid scope '${scope}'. Expected 'project' or 'global'."
+        exit 1
+      fi
+      ;;
+    opencode)
+      if [ "${scope}" = "global" ]; then
+        printf '%s\n' "${OPENCODE_GLOBAL_SKILLS_DIR:-${HOME}/.config/opencode/skills}"
+      elif [ "${scope}" = "project" ]; then
+        printf '%s\n' "${project_dir%/}/.opencode/skills"
+      else
+        log_error "Invalid scope '${scope}'. Expected 'project' or 'global'."
+        exit 1
+      fi
+      ;;
+    *)
+      log_error "Invalid agent '${agent}'. Expected 'antigravity', 'codex', 'opencode', or 'claude-code'."
+      exit 1
+      ;;
+  esac
+}
+
+# Resolve legacy Antigravity skills directory (used by tools like impeccable --providers=antigravity)
+resolve_legacy_skills_dir() {
+  local scope="$1"
+  local project_dir="$2"
+  local agent="${3:-antigravity}"
+
+  if [ "${agent}" = "antigravity" ]; then
+    if [ "${scope}" = "global" ]; then
+      printf '%s\n' "${ANTIGRAVITY_LEGACY_GLOBAL_SKILLS_DIR:-${HOME}/.gemini/antigravity/skills}"
+    else
+      printf '%s\n' "${project_dir%/}/.agent/skills"
+    fi
   else
-    log_error "Invalid scope '${scope}'. Expected 'project' or 'global'."
-    exit 1
+    printf '\n'
   fi
 }
 
@@ -145,11 +201,12 @@ record_managed_skill() {
   local source_ref="$3"
   local method="$4"
   local scope="$5"
+  local agent="${6:-antigravity}"
   local manifest="${skills_dir}/.buildkre-manifest.json"
 
-  python3 - "${manifest}" "${skill_id}" "${source_ref}" "${method}" "${scope}" <<'PY'
+  python3 - "${manifest}" "${skill_id}" "${source_ref}" "${method}" "${scope}" "${agent}" <<'PY'
 import datetime, json, os, sys
-manifest_path, sid, source_ref, method, scope = sys.argv[1:6]
+manifest_path, sid, source_ref, method, scope, agent = sys.argv[1:7]
 data = {"schema_version": "1.0.0", "managed_by": "buildkre-ai-dev-stack", "installed_skills": {}}
 if os.path.exists(manifest_path):
     try:
@@ -166,6 +223,7 @@ data["installed_skills"][sid] = {
     "source": source_ref,
     "install_method": method,
     "scope": scope,
+    "agent": agent,
     "updated_at": now
 }
 os.makedirs(os.path.dirname(manifest_path), exist_ok=True)

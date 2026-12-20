@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg: #08090a;
+  --surface-1: #0f1011;
+  --surface-2: #141516;
+  --surface-3: #191a1b;
+  --ink: #f7f8f8;
+  --ink-secondary: #9ba1a6;
+  --ink-tertiary: #62666d;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #5e6ad2;
+  --accent-hover: #6e7ae2;
+  --accent-soft: rgba(94, 106, 210, 0.14);
+  --success: #27a644;
+  --success-soft: rgba(39, 166, 68, 0.14);
+  --warning: #f0bf00;
+  --warning-soft: rgba(240, 191, 0, 0.12);
+  --spotlight: rgba(94, 106, 210, 0.14);
+  --header-bg: rgba(8, 9, 10, 0.8);
+  --shadow-floating: 0 16px 48px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface-1: #f7f8fa;
+  --surface-2: #f0f1f5;
+  --surface-3: #e7e9ef;
+  --ink: #0f1011;
+  --ink-secondary: #52555d;
+  --ink-tertiary: #71757e;
+  --border: rgba(15, 16, 17, 0.09);
+  --border-strong: rgba(15, 16, 17, 0.18);
+  --accent: #5e6ad2;
+  --accent-hover: #4f5bc4;
+  --accent-soft: rgba(94, 106, 210, 0.1);
+  --success: #16803c;
+  --success-soft: rgba(22, 128, 60, 0.1);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.1);
+  --spotlight: rgba(94, 106, 210, 0.08);
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --shadow-floating: 0 16px 40px rgba(15, 16, 17, 0.12);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-feature-settings: "cv01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.linear-spotlight {
+  background-image: radial-gradient(ellipse 70% 45% at 50% 0%, var(--spotlight), transparent 72%);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
