@@ -230,7 +230,7 @@ export default function HomePage() {
                 24.04+ KVM without requiring Docker Desktop.
               </p>
               <div className="rounded-[6px] bg-[var(--bg)] px-3 py-2 font-mono text-[11px] text-[var(--ink-secondary)]">
-                $ ./buildkre docker-sandbox install
+                $ buildkre docker-sandbox install
               </div>
             </div>
             <span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)]">
@@ -368,13 +368,13 @@ export default function HomePage() {
                 <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
                   The website displays verified documentation and commands. Local installs, manifest
                   tracking, and compatibility verification run exclusively through{" "}
-                  <code className="font-mono text-[var(--ink)]">./buildkre</code>.
+                  <code className="font-mono text-[var(--ink)]">buildkre</code>.
                 </p>
               </div>
             </div>
             <div className="mt-4 flex items-center gap-2 font-mono text-xs text-[var(--ink-tertiary)]">
               <Terminal className="h-3.5 w-3.5" />
-              <span>Run ./buildkre verify anytime to audit your workspace.</span>
+              <span>Run buildkre verify anytime to audit your workspace.</span>
             </div>
           </div>
         </div>

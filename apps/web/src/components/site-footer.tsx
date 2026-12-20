@@ -16,7 +16,8 @@ export function SiteFooter() {
             </span>
           </div>
           <p className="text-xs text-[var(--ink-tertiary)]">
-            Shared validated catalogue · Managed locally via <code className="font-mono text-[var(--ink-secondary)]">./buildkre</code> · MIT License
+            Shared validated catalogue · Managed locally via{" "}
+            <code className="font-mono text-[var(--ink-secondary)]">buildkre</code> · MIT License
           </p>
         </div>
 
@@ -36,6 +37,14 @@ export function SiteFooter() {
           <Link href="/docs" className="hover:text-[var(--ink)]">
             Documentation
           </Link>
+          <a
+            href="https://github.com/imdevanshrajesh/buildkre-ai-dev-stack"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-[var(--ink)]"
+          >
+            GitHub
+          </a>
         </div>
       </div>
     </footer>

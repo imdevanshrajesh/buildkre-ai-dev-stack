@@ -39,7 +39,7 @@ echo "=== Running Buildkre AI Developer Stack Test Suite ==="
 echo "Isolated temp dir: ${TMP_DIR}"
 
 # 1. Syntax checks on all scripts, ./buildkre, and scripts/buildkre.mjs
-for s in "${REPO_ROOT}"/buildkre "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
+for s in "${REPO_ROOT}"/install.sh "${REPO_ROOT}"/buildkre "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
   assert_ok "Bash syntax check: $(basename "${s}")" bash -n "${s}"
 done
 if command -v node >/dev/null 2>&1; then
@@ -225,6 +225,21 @@ cat > "${TMP_DIR}/bad-apps.json" <<'JSON'
 JSON
 assert_fail "Shared catalogue validator rejects malformed applications catalog" \
   node -e "import('node:fs').then(async fs => { const { validateApplicationsCatalog } = await import('${REPO_ROOT}/packages/catalogue/validate.mjs'); validateApplicationsCatalog(JSON.parse(fs.readFileSync('${TMP_DIR}/bad-apps.json','utf8'))); })"
+
+# 16. Standalone install.sh zero-clone runtime check (excludes apps/web)
+assert_ok "root install.sh --dry-run succeeds" \
+  "${REPO_ROOT}/install.sh" --dry-run --dir "${TMP_DIR}/bk_home" --bin-dir "${TMP_DIR}/bk_bin"
+assert_ok "root install.sh installs standalone CLI runtime into isolated home" \
+  "${REPO_ROOT}/install.sh" --local-source "${REPO_ROOT}" --dir "${TMP_DIR}/bk_home" --bin-dir "${TMP_DIR}/bk_bin"
+assert_ok "standalone install excludes apps/web" \
+  test ! -d "${TMP_DIR}/bk_home/apps"
+assert_ok "standalone install includes catalog and packages" \
+  test -f "${TMP_DIR}/bk_home/catalog/skills.json" -a -f "${TMP_DIR}/bk_home/packages/catalogue/index.mjs"
+mkdir -p "${TMP_DIR}/external_user_project"
+assert_ok "standalone buildkre shim installs custom skill into separate user project" \
+  bash -c 'cd "$1" && "$2/buildkre" install --skill buildkre-project-documentation --agent antigravity --scope project' _ "${TMP_DIR}/external_user_project" "${TMP_DIR}/bk_bin"
+assert_ok "external user project received SKILL.md" \
+  test -f "${TMP_DIR}/external_user_project/.agents/skills/buildkre-project-documentation/SKILL.md"
 
 echo ""
 echo "=== Test Summary: PASS=${PASS}, FAIL=${FAIL} ==="

@@ -98,52 +98,79 @@ flowchart TD
 
 ## Quick Start
 
-### 1. Interactive Wizard (Recommended)
+### 1. Install `buildkre` Globally (Recommended — Excludes Website Code)
+
+Install only the CLI, catalogs, shared packages, and custom skills into `~/.buildkre/` (without downloading `apps/web/`):
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash
+
+# Then run from any folder:
+buildkre
+buildkre install --category design --agent antigravity --scope global
+```
+
+**Or install and run in one command:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --category design --agent antigravity --scope global
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.ps1 | iex
+buildkre install --category design --agent antigravity --scope global
+```
+
+<details>
+<summary>Alternative: Sparse Git Clone (CLI only) or Full Clone (for Website Contributors)</summary>
 
 ```bash
-git clone https://github.com/buildkre/buildkre-ai-dev-stack.git
+# Sparse clone (CLI + catalogs + custom skills only — skips apps/web)
+git clone --depth 1 --filter=blob:none --sparse https://github.com/imdevanshrajesh/buildkre-ai-dev-stack.git
 cd buildkre-ai-dev-stack
-
-# Launch the interactive installer + compatibility verifier
-# macOS / Linux / Git Bash / PowerShell:
+git sparse-checkout set --cone catalog packages scripts skills
 ./buildkre
 
-# Windows Command Prompt (CMD):
-buildkre
-
-# Or preview the full flow without writing any files
+# Full clone (includes apps/web website source)
+git clone https://github.com/imdevanshrajesh/buildkre-ai-dev-stack.git
+cd buildkre-ai-dev-stack
 ./buildkre --dry-run
 ```
 
+</details>
+
 ### 2. Direct CLI Commands (Scriptable / Automation)
 
-`./buildkre` also supports direct subcommands (and wraps [`scripts/`](scripts)):
+Once installed (`buildkre` globally, or `./buildkre` inside a clone):
 
 ```bash
 # Verify local dependencies, catalogs, and installed skills
-./buildkre verify
+buildkre verify
 
 # Preview a full project installation (writes nothing)
-./buildkre install --all --dry-run
+buildkre install --all --dry-run
 
 # Install a category or single skill into a project
-./buildkre install --category design --project-dir /path/to/project
-./buildkre install --skill grill-me
-./buildkre install --skill buildkre-project-documentation
+buildkre install --category design --project-dir /path/to/project
+buildkre install --skill grill-me
+buildkre install --skill buildkre-project-documentation
 
 # Install globally for Google Antigravity, Codex, OpenCode, or Claude Code
-./buildkre install --skill manim-development --agent antigravity --scope global
-./buildkre install --skill tdd --agent opencode --scope project
-./buildkre install --skill tdd --agent claude-code --scope project
+buildkre install --category design --agent antigravity --scope global
+buildkre install --skill manim-development --agent antigravity --scope global
+buildkre install --skill tdd --agent opencode --scope project
+buildkre install --skill tdd --agent claude-code --scope project
 
 # Check or install Docker Sandboxes (sbx CLI)
-./buildkre docker-sandbox status
-./buildkre docker-sandbox install
-./buildkre docker-sandbox verify
+buildkre docker-sandbox status
+buildkre docker-sandbox install
+buildkre docker-sandbox verify
 
-# Update or uninstall only Buildkre-managed skills
-./buildkre update
-./buildkre uninstall --skill manim-development
+# Update or uninstall Buildkre-managed skills (or the global CLI itself)
+buildkre update
+buildkre uninstall --skill manim-development
+buildkre self-update
 ```
 
 ### Prerequisites & Supported Agents
@@ -200,21 +227,21 @@ Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (15 verifi
 
 | Skill | Category | Source / License | Compatibility & Notes | Quick Install |
 | :--- | :--- | :--- | :--- | :--- |
-| **Grill Me** (`grill-me`) | Planning | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Open Standard (`--copy`) | `./buildkre install --skill grill-me` |
-| **Brainstorming** (`brainstorming`) | Planning | [obra/superpowers](https://github.com/obra/superpowers) · `MIT` | Open Standard (`--copy`) | `./buildkre install --skill brainstorming` |
-| **Domain Modeling** (`domain-modeling`) | Planning | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Writes `GLOSSARY.md` & `docs/adr/` | `./buildkre install --skill domain-modeling` |
-| **Research** (`research`) | Planning | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Open Standard (`--copy`) | `./buildkre install --skill research` |
-| **Frontend Design** (`frontend-design`) | Design | [anthropics/skills](https://github.com/anthropics/skills) · `Apache-2.0` | Open Standard (`--copy`) | `./buildkre install --skill frontend-design` |
-| **UI UX Pro Max** (`ui-ux-pro-max`) | Design | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) · `MIT` | `uipro` CLI + Python 3 (`antigravity` / `claude-code` / `codex`) | `./buildkre install --skill ui-ux-pro-max` |
-| **Impeccable** (`impeccable`) | Design | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) · `Apache-2.0` | Non-interactive `-y` (`project` or `global` scope) | `./buildkre install --skill impeccable` |
-| **TDD** (`tdd`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Red-green-refactor workflow | `./buildkre install --skill tdd` |
-| **Code Review** (`code-review`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Two-axis diff review | `./buildkre install --skill code-review` |
-| **Diagnosing Bugs** (`diagnosing-bugs`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | 6-phase deterministic debugging | `./buildkre install --skill diagnosing-bugs` |
-| **Improve Codebase Architecture** (`improve-codebase-architecture`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Module deepening & seam proposals | `./buildkre install --skill improve-codebase-architecture` |
-| **Cloudflare Security Audit** (`security-audit`) | Security | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) · `MIT` | Antigravity `agy` (untested by upstream) | `./buildkre install --skill security-audit` |
-| **Buildkre Project Documentation** (`buildkre-project-documentation`) | Documentation | [Local Custom Skill](skills/documentation/buildkre-project-documentation) · `MIT` | Native Antigravity & multi-agent | `./buildkre install --skill buildkre-project-documentation` |
-| **Remotion Best Practices** (`remotion-best-practices`) | Animation | [remotion-dev/skills](https://github.com/remotion-dev/skills) · `Unverified` | Check Remotion commercial terms | `./buildkre install --skill remotion-best-practices` |
-| **Manim Development** (`manim-development`) | Animation | [Local Custom Skill](skills/animation/manim-development) · `MIT` | Native; targets Manim CE `v0.22.1+` | `./buildkre install --skill manim-development` |
+| **Grill Me** (`grill-me`) | Planning | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Open Standard (`--copy`) | `buildkre install --skill grill-me` |
+| **Brainstorming** (`brainstorming`) | Planning | [obra/superpowers](https://github.com/obra/superpowers) · `MIT` | Open Standard (`--copy`) | `buildkre install --skill brainstorming` |
+| **Domain Modeling** (`domain-modeling`) | Planning | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Writes `GLOSSARY.md` & `docs/adr/` | `buildkre install --skill domain-modeling` |
+| **Research** (`research`) | Planning | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Open Standard (`--copy`) | `buildkre install --skill research` |
+| **Frontend Design** (`frontend-design`) | Design | [anthropics/skills](https://github.com/anthropics/skills) · `Apache-2.0` | Open Standard (`--copy`) | `buildkre install --skill frontend-design` |
+| **UI UX Pro Max** (`ui-ux-pro-max`) | Design | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) · `MIT` | `uipro` CLI + Python 3 (`antigravity` / `claude-code` / `codex`) | `buildkre install --skill ui-ux-pro-max` |
+| **Impeccable** (`impeccable`) | Design | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) · `Apache-2.0` | Non-interactive `-y` (`project` or `global` scope) | `buildkre install --skill impeccable` |
+| **TDD** (`tdd`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Red-green-refactor workflow | `buildkre install --skill tdd` |
+| **Code Review** (`code-review`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Two-axis diff review | `buildkre install --skill code-review` |
+| **Diagnosing Bugs** (`diagnosing-bugs`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | 6-phase deterministic debugging | `buildkre install --skill diagnosing-bugs` |
+| **Improve Codebase Architecture** (`improve-codebase-architecture`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Module deepening & seam proposals | `buildkre install --skill improve-codebase-architecture` |
+| **Cloudflare Security Audit** (`security-audit`) | Security | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) · `MIT` | Antigravity `agy` (untested by upstream) | `buildkre install --skill security-audit` |
+| **Buildkre Project Documentation** (`buildkre-project-documentation`) | Documentation | [Local Custom Skill](skills/documentation/buildkre-project-documentation) · `MIT` | Native Antigravity & multi-agent | `buildkre install --skill buildkre-project-documentation` |
+| **Remotion Best Practices** (`remotion-best-practices`) | Animation | [remotion-dev/skills](https://github.com/remotion-dev/skills) · `Unverified` | Check Remotion commercial terms | `buildkre install --skill remotion-best-practices` |
+| **Manim Development** (`manim-development`) | Animation | [Local Custom Skill](skills/animation/manim-development) · `MIT` | Native; targets Manim CE `v0.22.1+` | `buildkre install --skill manim-development` |
 
 </details>
 
@@ -320,6 +347,8 @@ See [docs/security.md](docs/security.md) for supply-chain CVE mitigations (`CVE-
 
 ```text
 buildkre-ai-dev-stack/
+├── install.sh                       # Zero-clone macOS/Linux CLI installer (excludes apps/web)
+├── install.ps1                      # Zero-clone Windows PowerShell CLI installer (excludes apps/web)
 ├── buildkre                         # Interactive CLI launcher (macOS / Linux / Git Bash)
 ├── buildkre.cmd / buildkre.ps1      # Windows Command Prompt & PowerShell launchers
 ├── apps/web/                        # Vercel-ready Next.js public website

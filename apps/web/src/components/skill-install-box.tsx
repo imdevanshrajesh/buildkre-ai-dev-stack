@@ -21,7 +21,8 @@ export function SkillInstallBox({
   const [scope, setScope] = useState<"project" | "global">("project");
 
   const active = agentCommands.find((a) => a.agentId === selectedAgent) || agentCommands[0];
-  const buildkreCmd = `./buildkre install --skill ${skillId} --agent ${selectedAgent} --scope ${scope}`;
+  const buildkreCmd = `buildkre install --skill ${skillId} --agent ${selectedAgent} --scope ${scope}`;
+  const bootstrapCmd = `curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --skill ${skillId} --agent ${selectedAgent} --scope ${scope}`;
   const upstreamCmd = scope === "project" ? active?.projectCmd : active?.globalCmd;
 
   return (
@@ -72,7 +73,12 @@ export function SkillInstallBox({
       <div className="space-y-3">
         <CopyCommand
           command={buildkreCmd}
-          label="Recommended (Buildkre CLI — handles manifest tracking & verification)"
+          label="If buildkre CLI is installed globally"
+        />
+        <CopyCommand
+          command={bootstrapCmd}
+          label="One-line install + run (no repo clone, excludes apps/web)"
+          compact
         />
         {upstreamCmd ? (
           <CopyCommand

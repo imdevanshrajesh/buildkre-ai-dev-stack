@@ -85,6 +85,8 @@ Subcommands:
   update [ARGS...]           Update Buildkre-managed skills
   uninstall [ARGS...]        Uninstall Buildkre-managed skills (--all | --skill <id>)
   docker-sandbox <action>    Manage Docker Sandboxes (install | verify | status)
+  self-update                Update the global ~/.buildkre CLI runtime (excludes apps/web)
+  self-uninstall             Remove the global ~/.buildkre CLI runtime and shim
 
 Common Subcommand Options:
   --agent <id>          antigravity (default), codex, opencode, or claude-code
@@ -572,6 +574,40 @@ function runUninstall(args) {
   return 0;
 }
 
+function runSelfUpdate() {
+  if (process.platform === "win32") {
+    const cmd =
+      'irm https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.ps1 | iex';
+    logInfo("Updating global Buildkre CLI via PowerShell...");
+    const res = spawnSync("powershell", ["-NoProfile", "-Command", cmd], { stdio: "inherit" });
+    return res.status || 0;
+  }
+  const cmd =
+    'curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash';
+  logInfo("Updating global Buildkre CLI from GitHub (excluding apps/web)...");
+  const res = spawnSync("bash", ["-c", cmd], { stdio: "inherit" });
+  return res.status || 0;
+}
+
+function runSelfUninstall() {
+  const installDir = process.env.BUILDKRE_HOME || path.join(os.homedir(), ".buildkre");
+  const binShim = path.join(
+    process.env.BUILDKRE_BIN_DIR || path.join(os.homedir(), ".local", "bin"),
+    "buildkre"
+  );
+  if (fs.existsSync(binShim)) {
+    fs.rmSync(binShim, { force: true });
+    logOk(`Removed shim: ${binShim}`);
+  }
+  if (fs.existsSync(installDir)) {
+    fs.rmSync(installDir, { recursive: true, force: true });
+    logOk(`Removed Buildkre CLI runtime: ${installDir}`);
+  } else {
+    logInfo(`No global Buildkre CLI directory found at '${installDir}'.`);
+  }
+  return 0;
+}
+
 async function runDockerSandboxSubcommand(args) {
   const action = args[0] || "status";
   const rest = args.slice(1);
@@ -1020,6 +1056,8 @@ async function main() {
     if (cmd === "update") process.exit(runUpdate(argv.slice(1)));
     if (cmd === "uninstall") process.exit(runUninstall(argv.slice(1)));
     if (cmd === "docker-sandbox") process.exit(await runDockerSandboxSubcommand(argv.slice(1)));
+    if (cmd === "self-update") process.exit(runSelfUpdate());
+    if (cmd === "self-uninstall") process.exit(runSelfUninstall());
 
     logError(`Unknown option or subcommand: ${cmd}`);
     usage();

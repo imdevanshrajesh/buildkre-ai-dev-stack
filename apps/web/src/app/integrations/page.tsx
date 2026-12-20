@@ -171,8 +171,8 @@ export default function IntegrationsPage() {
               {sbxTool.security_notes}
             </p>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <CopyCommand command="./buildkre docker-sandbox status" label="1. Check host compatibility" compact />
-              <CopyCommand command="./buildkre docker-sandbox install" label="2. Install sbx CLI" compact />
+              <CopyCommand command="buildkre docker-sandbox status" label="1. Check host compatibility" compact />
+              <CopyCommand command="buildkre docker-sandbox install" label="2. Install sbx CLI" compact />
               <CopyCommand command="sbx login" label="3. Authenticate Docker manually" compact />
             </div>
           </div>

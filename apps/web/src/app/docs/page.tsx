@@ -45,7 +45,7 @@ export default function DocumentationPage() {
           </h1>
           <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
             Complete guide to the Buildkre repository architecture, cross-platform{" "}
-            <code className="font-mono text-[var(--ink)]">./buildkre</code> CLI, Docker Sandboxes
+            <code className="font-mono text-[var(--ink)]">buildkre</code> CLI, Docker Sandboxes
             integration, and Vercel deployment.
           </p>
         </header>
@@ -80,17 +80,30 @@ export default function DocumentationPage() {
 
         {/* CLI Usage */}
         <section id="cli-usage" className="scroll-mt-20 space-y-4 border-t border-[var(--border)] pt-8">
-          <h2 className="text-xl font-medium tracking-[-0.02em] text-[var(--ink)]">2. CLI Usage</h2>
+          <h2 className="text-xl font-medium tracking-[-0.02em] text-[var(--ink)]">
+            2. CLI Installation &amp; Usage (No Website Clone Needed)
+          </h2>
           <p className="text-sm text-[var(--ink-secondary)]">
-            Run <code className="font-mono text-[var(--ink)]">./buildkre</code> (macOS/Linux/PowerShell)
-            or <code className="font-mono text-[var(--ink)]">buildkre</code> (Windows CMD) for the
-            interactive 8-section menu, or invoke subcommands directly:
+            Install the <code className="font-mono text-[var(--ink)]">buildkre</code> CLI globally
+            into <code className="font-mono text-[var(--ink)]">~/.buildkre</code> (skipping{" "}
+            <code className="font-mono text-[var(--ink)]">apps/web</code>), then run it from any
+            project directory:
           </p>
           <div className="space-y-2.5">
-            <CopyCommand command="./buildkre" label="Interactive Developer Environment menu" compact />
-            <CopyCommand command="./buildkre --dry-run" label="Preview any interactive install safely" compact />
-            <CopyCommand command="./buildkre verify" label="Verify host tools, shared catalogs, and installed skills" compact />
-            <CopyCommand command="./buildkre update" label="Refresh Buildkre-managed skills only" compact />
+            <CopyCommand
+              command="curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash"
+              label="macOS / Linux standalone CLI install (excludes apps/web)"
+              compact
+            />
+            <CopyCommand
+              command="irm https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.ps1 | iex"
+              label="Windows PowerShell standalone CLI install (excludes apps/web)"
+              compact
+            />
+            <CopyCommand command="buildkre" label="Interactive Developer Environment menu" compact />
+            <CopyCommand command="buildkre --dry-run" label="Preview any interactive install safely" compact />
+            <CopyCommand command="buildkre verify" label="Verify host tools, shared catalogs, and installed skills" compact />
+            <CopyCommand command="buildkre self-update" label="Update global buildkre CLI runtime" compact />
           </div>
         </section>
 
@@ -107,12 +120,12 @@ export default function DocumentationPage() {
           </p>
           <div className="space-y-2.5">
             <CopyCommand
-              command="./buildkre install --category design --scope project --project-dir /path/to/repo"
+              command="buildkre install --category design --scope project --project-dir /path/to/repo"
               label="Project-specific installation"
               compact
             />
             <CopyCommand
-              command="./buildkre install --skill manim-development --agent antigravity --scope global"
+              command="buildkre install --skill manim-development --agent antigravity --scope global"
               label="Global installation"
               compact
             />
@@ -170,8 +183,8 @@ export default function DocumentationPage() {
           </div>
 
           <div className="space-y-2.5">
-            <CopyCommand command="./buildkre docker-sandbox install" label="Run interactive OS check, confirmation & install" compact />
-            <CopyCommand command="./buildkre docker-sandbox verify" label="Verify sbx binary & host prerequisites" compact />
+            <CopyCommand command="buildkre docker-sandbox install" label="Run interactive OS check, confirmation & install" compact />
+            <CopyCommand command="buildkre docker-sandbox verify" label="Verify sbx binary & host prerequisites" compact />
             <CopyCommand command="sbx login" label="Authenticate manually (opens Docker OAuth in your browser)" compact />
           </div>
         </section>

@@ -3,6 +3,23 @@
 All notable changes to `buildkre-ai-dev-stack` are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-20
+
+### Added
+- Zero-clone standalone CLI installers (`install.sh` for macOS/Linux and `install.ps1` for Windows PowerShell) installing only the CLI, catalogs, shared packages, and custom skills into `~/.buildkre/` (excluding `apps/web/`).
+- Cross-platform CLI (`buildkre`, `buildkre.cmd`, `buildkre.ps1`, `scripts/buildkre.mjs`) with `self-update` and `self-uninstall` subcommands.
+- Shared modular packages (`packages/catalogue`, `packages/adapters`, `packages/core`) with strict JSON schema validation.
+- First-class OpenCode support (`.opencode/skills`, `~/.config/opencode/skills`) alongside Antigravity, Codex, and Claude Code.
+- Docker Sandboxes (`sbx` CLI) integration (`buildkre docker-sandbox install|verify|status`) with OS/architecture/prerequisite checks for macOS Sonoma 14+ (Apple Silicon), Windows 11, and Ubuntu 24.04+ (KVM).
+- Blender MCP integration (`ahujasid/mcp-for-blender` and Blender Lab MCP notes) in `catalog/mcp-servers.json`.
+- Curated 27-app Applications Directory (`catalog/applications.json`) with verified platform metadata.
+- Vercel-ready Linear-inspired public companion website in `apps/web` (`Home`, `Development Stack`, `Skills`, `Integrations`, `Applications`, `Documentation`, and `⌘K` command menu).
+- Architecture, Docker Sandboxes, and Website/Vercel documentation (`docs/architecture.md`, `docs/docker-sandboxes.md`, `docs/website.md`).
+
+### Changed
+- Verified `research` skill upstream in `mattpocock/skills` and added non-interactive `-y` flags across `catalog/skills.json`.
+- Hardened `.gitignore` and `.gitattributes` for clean cross-platform GitHub pushes.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

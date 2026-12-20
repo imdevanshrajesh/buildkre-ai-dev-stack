@@ -59,8 +59,8 @@ export function getSkillAgentCommands(
       return {
         agentId,
         agentName: info.name,
-        projectCmd: `./buildkre install --skill ${skill.id} --agent ${agentId} --scope project`,
-        globalCmd: `./buildkre install --skill ${skill.id} --agent ${agentId} --scope global`,
+        projectCmd: `buildkre install --skill ${skill.id} --agent ${agentId} --scope project`,
+        globalCmd: `buildkre install --skill ${skill.id} --agent ${agentId} --scope global`,
       };
     }
 
@@ -118,7 +118,7 @@ export function buildDevelopmentStackItems(catalogue: BuildkreCatalogue): StackI
       stackGroup: "AI coding agents",
       resourceKind: matchingApp ? "Application" : "CLI Tool",
       supportedAgents: [agent.name],
-      installAvailability: `${agent.priority} target via ./buildkre --agent ${id}`,
+      installAvailability: `${agent.priority} target via buildkre --agent ${id}`,
       docsHref: "/docs#supported-agents",
       repoUrl: matchingApp?.url,
     });
@@ -147,8 +147,8 @@ export function buildDevelopmentStackItems(catalogue: BuildkreCatalogue): StackI
       installAvailability:
         skill.status === "verified"
           ? skill.install_command_global
-            ? "Project & Global via ./buildkre"
-            : "Project scope via ./buildkre"
+            ? "Project & Global via buildkre"
+            : "Project scope via buildkre"
           : "Unverified",
       docsHref: `/skills/${skill.id}`,
       detailHref: `/skills/${skill.id}`,

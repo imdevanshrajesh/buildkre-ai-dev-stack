@@ -1,6 +1,25 @@
 # Installation Guide
 
-## Interactive Launcher (`./buildkre`)
+## Standalone CLI Install (Recommended — No Website Code Cloned)
+
+Install only the Buildkre CLI, shared catalogs, and custom skills into `~/.buildkre/` (skipping `apps/web/`):
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash
+
+# Or install and run a command immediately
+curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --category design --agent antigravity --scope global
+```
+
+```powershell
+# Windows PowerShell
+irm https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.ps1 | iex
+```
+
+Once installed, run `buildkre` from any project directory (`buildkre self-update` refreshes it later).
+
+## Interactive Launcher (`buildkre` / `./buildkre`)
 
 Use `./buildkre` (macOS / Linux / Git Bash / PowerShell) or `buildkre` (Windows CMD) for the guided developer environment menu, or pass subcommands directly:
 

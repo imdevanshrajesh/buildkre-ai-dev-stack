@@ -11,13 +11,20 @@ interface AgentTarget {
 }
 
 export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
+  const [mode, setMode] = useState<"bootstrap" | "skills">("bootstrap");
+  const [osKind, setOsKind] = useState<"unix" | "windows">("unix");
   const [agentId, setAgentId] = useState(agents[0]?.id || "antigravity");
-  const [scope, setScope] = useState<"project" | "global">("project");
+  const [scope, setScope] = useState<"project" | "global">("global");
   const [copied, setCopied] = useState(false);
 
   const active = agents.find((a) => a.id === agentId) || agents[0];
   const targetPath = scope === "project" ? active?.projectDir : active?.globalDir;
-  const cmd = `./buildkre install --category design --agent ${agentId} --scope ${scope}`;
+  const skillCmd = `buildkre install --category design --agent ${agentId} --scope ${scope}`;
+  const bootstrapCmd =
+    osKind === "unix"
+      ? `curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --category design --agent ${agentId} --scope ${scope}`
+      : `irm https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.ps1 | iex`;
+  const cmd = mode === "bootstrap" ? bootstrapCmd : skillCmd;
 
   async function copyCmd() {
     try {
@@ -35,24 +42,73 @@ export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5">
         <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-secondary)]">
           <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
-          <span>buildkre · interactive &amp; scriptable CLI</span>
-        </div>
-
-        <div className="flex items-center gap-1">
-          {(["project", "global"] as const).map((s) => (
+          <div className="flex items-center gap-1">
             <button
-              key={s}
               type="button"
-              onClick={() => setScope(s)}
-              className={`cursor-pointer rounded-[4px] px-2 py-0.5 font-mono text-[11px] capitalize transition-colors ${
-                scope === s
-                  ? "bg-[var(--accent-soft)] text-[var(--ink)]"
+              onClick={() => setMode("bootstrap")}
+              className={`cursor-pointer rounded-[4px] px-2 py-0.5 text-[11px] transition-colors ${
+                mode === "bootstrap"
+                  ? "bg-[var(--surface-3)] text-[var(--ink)]"
                   : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
               }`}
             >
-              {s}
+              1-line install (no clone)
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={() => setMode("skills")}
+              className={`cursor-pointer rounded-[4px] px-2 py-0.5 text-[11px] transition-colors ${
+                mode === "skills"
+                  ? "bg-[var(--surface-3)] text-[var(--ink)]"
+                  : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
+              }`}
+            >
+              buildkre CLI
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {mode === "bootstrap" ? (
+            <div className="flex items-center gap-1">
+              {(
+                [
+                  ["unix", "macOS / Linux"],
+                  ["windows", "Windows"],
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setOsKind(k)}
+                  className={`cursor-pointer rounded-[4px] px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                    osKind === k
+                      ? "bg-[var(--accent-soft)] text-[var(--ink)]"
+                      : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="flex items-center gap-1">
+            {(["project", "global"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setScope(s)}
+                className={`cursor-pointer rounded-[4px] px-2 py-0.5 font-mono text-[11px] capitalize transition-colors ${
+                  scope === s
+                    ? "bg-[var(--accent-soft)] text-[var(--ink)]"
+                    : "text-[var(--ink-tertiary)] hover:text-[var(--ink)]"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
