@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Phase 8 Automated Test Suite for buildkre-ai-dev-stack
+# Runs strictly inside an isolated temporary directory — NEVER modifies ~/.gemini/config/skills.
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/buildkre-test.XXXXXX")"
+trap 'rm -rf "${TMP_DIR}"' EXIT
+
+PASS=0
+FAIL=0
+
+assert_ok() {
+  local name="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    printf '[PASS] %s\n' "${name}"
+    PASS=$((PASS + 1))
+  else
+    printf '[FAIL] %s\n' "${name}" >&2
+    FAIL=$((FAIL + 1))
+  fi
+}
+
+assert_fail() {
+  local name="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    printf '[FAIL] %s (expected non-zero exit)\n' "${name}" >&2
+    FAIL=$((FAIL + 1))
+  else
+    printf '[PASS] %s\n' "${name}"
+    PASS=$((PASS + 1))
+  fi
+}
+
+echo "=== Running Buildkre AI Developer Stack Test Suite ==="
+echo "Isolated temp dir: ${TMP_DIR}"
+
+# 1. Bash syntax checks on all scripts
+for s in "${REPO_ROOT}"/scripts/*.sh "${REPO_ROOT}"/scripts/lib/*.sh "${REPO_ROOT}"/tools/security/*.sh "${REPO_ROOT}"/tests/*.sh; do
+  assert_ok "Bash syntax check: $(basename "${s}")" bash -n "${s}"
+done
+
+# 2. Verify script passes on repo catalogs and custom SKILL.md files
+assert_ok "verify.sh validates catalogs and custom skills" \
+  "${REPO_ROOT}/scripts/verify.sh" --scope project --project-dir "${TMP_DIR}/proj1"
+
+# 3. Dry-run --all leaves target directory untouched
+assert_ok "install.sh --all --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --all --dry-run --project-dir "${TMP_DIR}/proj_dry"
+assert_ok "dry-run did not create .agents/skills" test ! -d "${TMP_DIR}/proj_dry/.agents/skills"
+
+# 4. Individual custom skill install (project scope)
+mkdir -p "${TMP_DIR}/proj_custom"
+assert_ok "install.sh installs custom skill buildkre-project-documentation" \
+  "${REPO_ROOT}/scripts/install.sh" --skill buildkre-project-documentation --project-dir "${TMP_DIR}/proj_custom"
+assert_ok "SKILL.md exists at .agents/skills/buildkre-project-documentation/SKILL.md" \
+  test -f "${TMP_DIR}/proj_custom/.agents/skills/buildkre-project-documentation/SKILL.md"
+assert_ok "manifest records buildkre-project-documentation" \
+  grep -q '"buildkre-project-documentation"' "${TMP_DIR}/proj_custom/.agents/skills/.buildkre-manifest.json"
+
+# 5. Category install (documentation) & dry-run for design/security
+mkdir -p "${TMP_DIR}/proj_cat"
+assert_ok "install.sh --category documentation installs custom skill" \
+  "${REPO_ROOT}/scripts/install.sh" --category documentation --project-dir "${TMP_DIR}/proj_cat"
+assert_ok "install.sh --category design --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --category design --dry-run --project-dir "${TMP_DIR}/proj_cat"
+assert_ok "install.sh --category security --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --category security --dry-run --project-dir "${TMP_DIR}/proj_cat"
+
+# 6. Isolated global scope test via ANTIGRAVITY_GLOBAL_SKILLS_DIR (never touches real ~/.gemini)
+export ANTIGRAVITY_GLOBAL_SKILLS_DIR="${TMP_DIR}/fake_global_skills"
+assert_ok "install.sh --skill manim-development --scope global (isolated)" \
+  "${REPO_ROOT}/scripts/install.sh" --skill manim-development --scope global
+assert_ok "global SKILL.md exists in isolated fake global dir" \
+  test -f "${ANTIGRAVITY_GLOBAL_SKILLS_DIR}/manim-development/SKILL.md"
+assert_ok "verify.sh passes on isolated global scope" \
+  "${REPO_ROOT}/scripts/verify.sh" --scope global
+
+# 7. Existing unmanaged skill preservation (MUST NOT overwrite or uninstall)
+mkdir -p "${TMP_DIR}/proj_preserve/.agents/skills/buildkre-project-documentation"
+echo "USER CUSTOM CONTENT" > "${TMP_DIR}/proj_preserve/.agents/skills/buildkre-project-documentation/SKILL.md"
+assert_ok "install.sh skips unmanaged existing skill even with --force" \
+  "${REPO_ROOT}/scripts/install.sh" --skill buildkre-project-documentation --force --project-dir "${TMP_DIR}/proj_preserve"
+assert_ok "unmanaged existing SKILL.md content preserved intact" \
+  grep -q "USER CUSTOM CONTENT" "${TMP_DIR}/proj_preserve/.agents/skills/buildkre-project-documentation/SKILL.md"
+assert_fail "uninstall.sh refuses to remove unmanaged skill" \
+  "${REPO_ROOT}/scripts/uninstall.sh" --skill buildkre-project-documentation --project-dir "${TMP_DIR}/proj_preserve"
+assert_ok "unmanaged skill still exists after rejected uninstall" \
+  test -f "${TMP_DIR}/proj_preserve/.agents/skills/buildkre-project-documentation/SKILL.md"
+
+# 8. Reject installing tools / MCP servers as Agent Skills
+assert_fail "install.sh rejects Security Tool (semgrep) as Agent Skill" \
+  "${REPO_ROOT}/scripts/install.sh" --skill semgrep --project-dir "${TMP_DIR}/proj_custom"
+assert_fail "install.sh rejects Development Tool (playwright) as Agent Skill" \
+  "${REPO_ROOT}/scripts/install.sh" --skill playwright --project-dir "${TMP_DIR}/proj_custom"
+assert_fail "install.sh rejects MCP Server (chrome-devtools-mcp) as Agent Skill" \
+  "${REPO_ROOT}/scripts/install.sh" --skill chrome-devtools-mcp --project-dir "${TMP_DIR}/proj_custom"
+
+# 9. Safely skip unverified skill (research) without failing
+assert_ok "install.sh safely skips unverified skill 'research'" \
+  "${REPO_ROOT}/scripts/install.sh" --skill research --project-dir "${TMP_DIR}/proj_custom"
+assert_ok "unverified skill 'research' was NOT installed" \
+  test ! -d "${TMP_DIR}/proj_custom/.agents/skills/research"
+
+# 10. Update managed skill
+assert_ok "update.sh updates managed skill cleanly" \
+  "${REPO_ROOT}/scripts/update.sh" --project-dir "${TMP_DIR}/proj_custom"
+
+# 11. Uninstall managed skill while preserving unrelated skill in same directory
+mkdir -p "${TMP_DIR}/proj_custom/.agents/skills/unrelated-user-skill"
+echo "KEEP ME" > "${TMP_DIR}/proj_custom/.agents/skills/unrelated-user-skill/SKILL.md"
+assert_ok "uninstall.sh removes Buildkre-managed skill" \
+  "${REPO_ROOT}/scripts/uninstall.sh" --skill buildkre-project-documentation --project-dir "${TMP_DIR}/proj_custom"
+assert_ok "managed skill directory removed" \
+  test ! -d "${TMP_DIR}/proj_custom/.agents/skills/buildkre-project-documentation"
+assert_ok "unrelated user skill preserved intact after uninstall" \
+  grep -q "KEEP ME" "${TMP_DIR}/proj_custom/.agents/skills/unrelated-user-skill/SKILL.md"
+
+# 12. Security tools installer dry-run
+assert_ok "tools/security/install-security-tools.sh --dry-run succeeds" \
+  "${REPO_ROOT}/tools/security/install-security-tools.sh" --dry-run
+
+# 13. README relative links check
+assert_ok "All relative markdown links in README.md resolve to existing files" \
+  python3 - "${REPO_ROOT}" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+text = (root / "README.md").read_text(encoding="utf-8")
+for match in re.finditer(r'\[[^\]]+\]\(([^)]+)\)', text):
+    target = match.group(1)
+    if target.startswith(("http://", "https://", "#")):
+        continue
+    if not (root / target).exists():
+        print(f"Broken link in README.md: {target}", file=sys.stderr)
+        sys.exit(1)
+PY
+
+echo ""
+echo "=== Test Summary: PASS=${PASS}, FAIL=${FAIL} ==="
+if [ "${FAIL}" -gt 0 ]; then
+  exit 1
+fi

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "last_verified": "2026-12-20",
+  "agents": {
+    "antigravity": {
+      "name": "Google Antigravity (App, IDE, CLI)",
+      "priority": "primary",
+      "project_skills_dir": ".agents/skills",
+      "legacy_project_skills_dir": ".agent/skills",
+      "global_skills_dir": "~/.gemini/config/skills",
+      "cross_tool_global_skills_dir": "~/.agents/skills",
+      "legacy_ide_global_skills_dir": "~/.gemini/antigravity/skills",
+      "mcp_project_config": ".agents/mcp_config.json",
+      "mcp_global_config": "~/.gemini/config/mcp_config.json",
+      "vercel_skills_cli_agent_flag": "antigravity",
+      "vercel_skills_cli_required_flags": [
+        "--copy"
+      ],
+      "known_gotchas": [
+        "Antigravity IDE may not discover symlinked skills in ~/.gemini/config/skills/ (vercel-labs/skills#633); always install with --copy.",
+        "Skills in ~/.gemini/config/skills/ take precedence over ~/.agents/skills/.",
+        "Never double-nest skill folders (.agents/skills/foo/foo/SKILL.md will not load)."
+      ]
+    },
+    "claude-code": {
+      "name": "Claude Code",
+      "priority": "future-secondary",
+      "project_skills_dir": ".claude/skills",
+      "global_skills_dir": "~/.claude/skills",
+      "vercel_skills_cli_agent_flag": "claude-code"
+    },
+    "codex": {
+      "name": "OpenAI Codex",
+      "priority": "future-secondary",
+      "project_skills_dir": ".agents/skills",
+      "global_skills_dir": "~/.agents/skills",
+      "vercel_skills_cli_agent_flag": "codex"
+    }
+  },
+  "runtime_requirements": {
+    "os": "macOS (Apple Silicon & Intel); scripts also tested on Linux bash",
+    "shell": "bash >= 3.2 (macOS default compatible)",
+    "json_parser": "jq (preferred) or python3 (built-in fallback)",
+    "node_for_vercel_skills_cli": ">= 22.20",
+    "node_for_playwright_and_mcp": ">= 20",
+    "python_for_ui_ux_pro_max_and_manim": ">= 3.10",
+    "homebrew": "Recommended on macOS for security tools and Manim system deps"
+  }
+}

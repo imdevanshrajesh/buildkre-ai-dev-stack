@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "last_verified": "2026-12-20",
+  "note": "Model Context Protocol (MCP) servers are configured in Antigravity mcp_config.json, NOT installed into skills directories.",
+  "antigravity_config_paths": {
+    "project": ".agents/mcp_config.json",
+    "global": "~/.gemini/config/mcp_config.json"
+  },
+  "servers": [
+    {
+      "id": "chrome-devtools-mcp",
+      "catalog_number": 20,
+      "name": "Chrome DevTools MCP",
+      "category": "browser",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "license": "BSD-3-Clause (changed in v1.17.0)",
+      "latest_version": "v1.17.0 (2026-12-17)",
+      "dependencies": [
+        "node>=20",
+        "npx",
+        "Google Chrome or Chrome for Testing"
+      ],
+      "antigravity_support": "pre-bundled-and-configurable",
+      "antigravity_note": "Pre-bundled in Antigravity 2.0 via /browser; can also be explicitly configured in mcp_config.json.",
+      "mcp_config": {
+        "chrome-devtools": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "chrome-devtools-mcp@latest",
+            "--no-usage-statistics"
+          ]
+        }
+      },
+      "security_notes": "Grants full browser read/inspect/modify access. Never attach to a personal browser profile with active authenticated sessions. Pass --no-usage-statistics (and optionally --no-performance-crux) to disable default Google telemetry."
+    },
+    {
+      "id": "playwright-mcp",
+      "catalog_number": null,
+      "name": "Playwright MCP (Optional Companion)",
+      "category": "browser",
+      "type": "mcp-server",
+      "status": "verified",
+      "repository": "https://github.com/microsoft/playwright-mcp",
+      "license": "Apache-2.0",
+      "latest_version": "0.0.87 (2026-12-11; also bundled in playwright >=v1.62.0 as 'npx playwright mcp')",
+      "dependencies": [
+        "node>=20",
+        "npx"
+      ],
+      "antigravity_support": "configurable",
+      "mcp_config": {
+        "playwright": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@playwright/mcp@latest"
+          ]
+        }
+      },
+      "security_notes": "Exposes 25 default tools (~4.6k tokens of definitions). Use isolated browser contexts, never personal authenticated profiles."
+    }
+  ]
+}
