@@ -14,9 +14,6 @@
   --line-strong: rgba(240, 237, 230, 0.22);
   --invert: #f0ede6;
   --invert-fg: #0a0a09;
-  --hero-line: rgba(240, 237, 230, 0.14);
-  --hero-node: rgba(240, 237, 230, 0.55);
-  --hero-accent: rgba(240, 237, 230, 0.90);
   --success: #7eb88a;
   --warning: #d8b26e;
   --shadow-floating: 0 18px 48px rgba(0, 0, 0, 0.55);
@@ -40,9 +37,6 @@
   --line-strong: rgba(22, 21, 19, 0.20);
   --invert: #161513;
   --invert-fg: #f3f0e8;
-  --hero-line: rgba(22, 21, 19, 0.12);
-  --hero-node: rgba(22, 21, 19, 0.45);
-  --hero-accent: rgba(22, 21, 19, 0.85);
   --success: #2a6f3e;
   --warning: #926018;
   --shadow-floating: 0 16px 40px rgba(22, 21, 19, 0.12);

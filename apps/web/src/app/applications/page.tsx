@@ -14,9 +14,10 @@ export default function ApplicationsPage() {
           Applications
         </h1>
         <p className="text-base leading-relaxed text-[var(--fg-muted)]">
-          A curated reference directory of desktop and web applications for everyday engineering,
-          research, drawing, 3D, and media work. Clicking any entry opens its official vendor
-          website directly. Buildkre Skills does not package, host, or auto-install desktop apps.
+          BuildKRE&apos;s selection of third-party desktop and web applications for everyday
+          engineering, research, drawing, 3D, and media work. Clicking any entry opens its official
+          creator or vendor website directly—Buildkre Skills does not own, package, host, or
+          auto-install these applications.
         </p>
       </header>
 

@@ -9,7 +9,7 @@ Install only the Buildkre CLI, shared catalogs, and custom skills into `~/.build
 curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash
 
 # Or install and run a command immediately
-curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --category design --agent antigravity --scope global
+curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --all --agent antigravity --scope global
 ```
 
 ```powershell
@@ -26,7 +26,7 @@ Use `./buildkre` (macOS / Linux / Git Bash / PowerShell) or `buildkre` (Windows 
 ```bash
 ./buildkre
 ./buildkre --dry-run
-./buildkre install --category design --agent antigravity --scope project
+./buildkre install --all --agent antigravity --scope project
 ./buildkre docker-sandbox status
 ./buildkre verify
 ```
@@ -62,8 +62,8 @@ Verify your environment first:
 # Install all verified skills into the current project (.agents/skills/)
 ./scripts/install.sh --all
 
-# Install by category
-./scripts/install.sh --category design
+# Install all verified skills or filter by category
+./scripts/install.sh --all
 ./scripts/install.sh --category security
 ./scripts/install.sh --category documentation
 

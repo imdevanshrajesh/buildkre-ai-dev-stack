@@ -6,9 +6,18 @@
 #   curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash
 #
 # Install and immediately run a buildkre command:
-#   curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --category design --agent antigravity --scope global
+#   curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --all --agent antigravity --scope global
 
 set -euo pipefail
+
+if [ "$(uname -s 2>/dev/null || true)" = "Darwin" ]; then
+  for _bk_bin in /opt/homebrew/bin /usr/local/bin; do
+    if [ -d "${_bk_bin}" ] && [[ ":${PATH}:" != *":${_bk_bin}:"* ]]; then
+      PATH="${_bk_bin}:${PATH}"
+    fi
+  done
+  export PATH
+fi
 
 REPO_URL="${BUILDKRE_REPO_URL:-https://github.com/imdevanshrajesh/buildkre-ai-dev-stack}"
 REPO_SLUG="${BUILDKRE_REPO_SLUG:-imdevanshrajesh/buildkre-ai-dev-stack}"
@@ -170,4 +179,4 @@ fi
 
 printf '\nReady! Run from any project directory:\n'
 printf '  %s/buildkre\n' "${BIN_DIR}"
-printf '  %s/buildkre install --category design --agent antigravity --scope global\n' "${BIN_DIR}"
+printf '  %s/buildkre install --all --agent antigravity --scope global\n' "${BIN_DIR}"

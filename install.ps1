@@ -72,7 +72,7 @@ exit `$LASTEXITCODE
   Write-Host ""
   Write-Host "Ready! Run from any directory:"
   Write-Host "  buildkre"
-  Write-Host "  buildkre install --category design --agent antigravity --scope global"
+  Write-Host "  buildkre install --all --agent antigravity --scope global"
 }
 finally {
   if (Test-Path $TmpDir) {

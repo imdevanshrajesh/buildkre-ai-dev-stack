@@ -3,6 +3,16 @@
 
 set -euo pipefail
 
+# Ensure Homebrew paths are discoverable in non-login macOS shells
+if [ "$(uname -s 2>/dev/null || true)" = "Darwin" ]; then
+  for _bk_bin in /opt/homebrew/bin /usr/local/bin; do
+    if [ -d "${_bk_bin}" ] && [[ ":${PATH}:" != *":${_bk_bin}:"* ]]; then
+      PATH="${_bk_bin}:${PATH}"
+    fi
+  done
+  export PATH
+fi
+
 # Resolve repository root reliably without GNU readlink -f
 BUILDKRE_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILDKRE_REPO_ROOT="$(cd "${BUILDKRE_LIB_DIR}/../.." && pwd)"

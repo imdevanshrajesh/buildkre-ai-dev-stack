@@ -123,13 +123,13 @@ export default function DocumentationPage() {
           </p>
           <div className="space-y-3">
             <CopyCommand
-              command="buildkre install --category design --scope project --project-dir /path/to/repo"
-              label="Project-specific installation"
+              command="buildkre install --all --scope project --project-dir /path/to/repo"
+              label="Project-specific installation (all verified skills)"
               compact
             />
             <CopyCommand
-              command="buildkre install --skill manim-development --agent antigravity --scope global"
-              label="Global installation"
+              command="buildkre install --all --agent antigravity --scope global"
+              label="Global installation (all verified skills)"
               compact
             />
           </div>

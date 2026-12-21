@@ -108,18 +108,18 @@ curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-sta
 
 # Then run from any folder:
 buildkre
-buildkre install --category design --agent antigravity --scope global
+buildkre install --all --agent antigravity --scope global
 ```
 
 **Or install and run in one command:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --category design --agent antigravity --scope global
+curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --all --agent antigravity --scope global
 ```
 
 **Windows (PowerShell):**
 ```powershell
 irm https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.ps1 | iex
-buildkre install --category design --agent antigravity --scope global
+buildkre install --all --agent antigravity --scope global
 ```
 
 <details>
@@ -151,13 +151,13 @@ buildkre verify
 # Preview a full project installation (writes nothing)
 buildkre install --all --dry-run
 
-# Install a category or single skill into a project
-buildkre install --category design --project-dir /path/to/project
+# Install all verified skills into a project (or filter by --category / --skill)
+buildkre install --all --project-dir /path/to/project
 buildkre install --skill grill-me
 buildkre install --skill buildkre-project-documentation
 
 # Install globally for Google Antigravity, Codex, OpenCode, or Claude Code
-buildkre install --category design --agent antigravity --scope global
+buildkre install --all --agent antigravity --scope global
 buildkre install --skill manim-development --agent antigravity --scope global
 buildkre install --skill tdd --agent opencode --scope project
 buildkre install --skill tdd --agent claude-code --scope project
@@ -396,4 +396,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes.
 
 ## Licensing & Attribution
 
-Buildkre's original scripts, templates, workflows, and custom skills are released under the [MIT License](LICENSE). All third-party skills, tools, and MCP servers retain their original upstream attribution and licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+All third-party skills, tools, MCP servers, and applications in this catalogue are developed, owned, and licensed by their respective upstream creators and represent BuildKRE's curated selection of tools; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Buildkre's own installer scripts, templates, workflows, and two custom skills (`buildkre-project-documentation`, `manim-development`) are released under the [MIT License](LICENSE).

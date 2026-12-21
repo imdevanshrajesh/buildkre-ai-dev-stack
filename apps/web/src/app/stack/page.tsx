@@ -15,7 +15,8 @@ export default function DevelopmentStackPage() {
           Development Stack
         </h1>
         <p className="text-base leading-relaxed text-[var(--fg-muted)]">
-          Every verified resource in Buildkre Skills, classified into{" "}
+          BuildKRE&apos;s selection of tools, skills, and integrations from across the ecosystem—each
+          developed and maintained by its respective upstream creator, and classified into{" "}
           <strong className="font-medium text-[var(--fg)]">Agent Skills</strong>,{" "}
           <strong className="font-medium text-[var(--fg)]">MCP Servers</strong>,{" "}
           <strong className="font-medium text-[var(--fg)]">CLI Tools</strong>,{" "}

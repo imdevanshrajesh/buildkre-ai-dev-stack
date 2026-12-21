@@ -19,7 +19,8 @@ export default function IntegrationsPage() {
           MCP &amp; Ecosystem Integrations
         </h1>
         <p className="text-base leading-relaxed text-[var(--fg-muted)]">
-          Model Context Protocol (MCP) servers and environment integrations are configured via{" "}
+          BuildKRE&apos;s selection of Model Context Protocol (MCP) servers and environment
+          integrations—configured via{" "}
           <code className="font-mono text-[var(--fg)]">mcp_config.json</code> or host CLIs, never
           mixed into agent skill folders.
         </p>

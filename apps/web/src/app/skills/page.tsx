@@ -14,9 +14,10 @@ export default function SkillsPage() {
           Skills
         </h1>
         <p className="text-base leading-relaxed text-[var(--fg-muted)]">
-          Browse verified <code className="font-mono text-[var(--fg)]">SKILL.md</code> workflows by
-          category. Open any skill to inspect dependencies, licence terms, and copy install
-          commands for Antigravity, Codex, OpenCode, and Claude Code.
+          BuildKRE&apos;s selection of verified <code className="font-mono text-[var(--fg)]">SKILL.md</code>{" "}
+          workflows from upstream authors and local references. Open any skill to inspect
+          dependencies, licence terms, and copy install commands for Antigravity, Codex, OpenCode,
+          and Claude Code.
         </p>
       </header>
 

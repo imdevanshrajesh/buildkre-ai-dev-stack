@@ -19,10 +19,10 @@ export function HeroTerminal({ agents }: { agents: AgentTarget[] }) {
 
   const active = agents.find((a) => a.id === agentId) || agents[0];
   const targetPath = scope === "project" ? active?.projectDir : active?.globalDir;
-  const skillCmd = `buildkre install --category design --agent ${agentId} --scope ${scope}`;
+  const skillCmd = `buildkre install --all --agent ${agentId} --scope ${scope}`;
   const bootstrapCmd =
     osKind === "unix"
-      ? `curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --category design --agent ${agentId} --scope ${scope}`
+      ? `curl -fsSL https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.sh | bash -s -- install --all --agent ${agentId} --scope ${scope}`
       : `irm https://raw.githubusercontent.com/imdevanshrajesh/buildkre-ai-dev-stack/main/install.ps1 | iex`;
   const cmd = mode === "bootstrap" ? bootstrapCmd : skillCmd;
 

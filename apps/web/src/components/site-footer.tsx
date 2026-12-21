@@ -1,76 +1,96 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { BuildkreSymbol } from "./buildkre-logo";
+import { HalftoneWordmark } from "./halftone-wordmark-footer";
 
 export function SiteFooter() {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  useEffect(() => {
+    function syncTheme() {
+      const attr = document.documentElement.getAttribute("data-theme");
+      setTheme(attr === "light" ? "light" : "dark");
+    }
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <footer className="mt-24 overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]">
-      <div className="mx-auto max-w-[1180px] px-5 pt-16 sm:px-10">
-        <div className="grid grid-cols-1 gap-12 pb-16 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-5">
-            <div className="inline-flex items-center gap-2.5 text-[var(--fg)]">
-              <BuildkreSymbol className="h-6 w-6" />
-              <span className="font-display text-sm font-bold tracking-[-0.03em]">Buildkre</span>
-              <span className="font-mono text-xs text-[var(--fg-muted)]">Skills</span>
-            </div>
-            <p className="font-serif-editorial text-xl tracking-[-0.02em] text-[var(--fg)]">
+    <footer className="mt-24 border-t border-[var(--line)] bg-[var(--bg)] pt-16">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-10">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.2fr_1fr] md:items-start md:gap-16">
+          <div className="grid max-w-[22rem] gap-4">
+            <Link href="/" className="inline-flex items-center gap-2.5 text-[var(--fg)]">
+              <BuildkreSymbol className="h-7 w-7" />
+              <span className="font-display text-[1.02rem] font-bold tracking-[-0.03em]">
+                Buildkre
+              </span>
+              <span className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--fg-muted)]">
+                Skills
+              </span>
+            </Link>
+            <p className="font-serif-editorial text-[1.35rem] leading-[1.35] text-[var(--fg-muted)]">
               Building what comes next.
-            </p>
-            <p className="max-w-xs text-sm text-[var(--fg-muted)]">
-              Curated skills, MCP integrations, Docker Sandboxes, and tools—managed locally with{" "}
-              <code className="font-mono text-[var(--fg)]">buildkre</code>.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-            <div className="space-y-3">
-              <div className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.14em] text-[var(--fg-faint)]">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            <div>
+              <p className="mb-3.5 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--fg-faint)]">
                 Navigate
-              </div>
-              <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
+              </p>
+              <ul className="grid gap-2 text-sm text-[var(--fg-muted)]">
                 <li>
-                  <Link href="/" className="hover:text-[var(--fg)]">Home</Link>
+                  <Link href="/" className="transition-colors hover:text-[var(--fg)]">
+                    Home
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/stack" className="hover:text-[var(--fg)]">Development Stack</Link>
+                  <Link href="/stack" className="transition-colors hover:text-[var(--fg)]">
+                    Development Stack
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/skills" className="hover:text-[var(--fg)]">Skills</Link>
+                  <Link href="/skills" className="transition-colors hover:text-[var(--fg)]">
+                    Skills
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/integrations" className="hover:text-[var(--fg)]">Integrations</Link>
+                  <Link href="/integrations" className="transition-colors hover:text-[var(--fg)]">
+                    Integrations
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/applications" className="hover:text-[var(--fg)]">Applications</Link>
+                  <Link href="/applications" className="transition-colors hover:text-[var(--fg)]">
+                    Applications
+                  </Link>
                 </li>
                 <li>
-                  <Link href="/docs" className="hover:text-[var(--fg)]">Documentation</Link>
+                  <Link href="/docs" className="transition-colors hover:text-[var(--fg)]">
+                    Documentation
+                  </Link>
                 </li>
               </ul>
             </div>
 
-            <div className="space-y-3">
-              <div className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.14em] text-[var(--fg-faint)]">
-                BuildKRE
-              </div>
-              <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
-                <li>
-                  <a
-                    href="https://www.buildkre.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-[var(--fg)]"
-                  >
-                    <span>buildkre.com</span>
-                    <ArrowUpRight className="h-3 w-3" />
-                  </a>
-                </li>
+            <div>
+              <p className="mb-3.5 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--fg-faint)]">
+                Build
+              </p>
+              <ul className="grid gap-2 text-sm text-[var(--fg-muted)]">
                 <li>
                   <a
                     href="https://www.buildkre.com/products"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--fg)]"
+                    className="transition-colors hover:text-[var(--fg)]"
                   >
                     Products
                   </a>
@@ -80,7 +100,7 @@ export function SiteFooter() {
                     href="https://www.buildkre.com/communities"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--fg)]"
+                    className="transition-colors hover:text-[var(--fg)]"
                   >
                     Communities
                   </a>
@@ -90,7 +110,7 @@ export function SiteFooter() {
                     href="https://www.buildkre.com/open-source"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--fg)]"
+                    className="transition-colors hover:text-[var(--fg)]"
                   >
                     Open Source
                   </a>
@@ -100,7 +120,7 @@ export function SiteFooter() {
                     href="https://www.buildkre.com/labs"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--fg)]"
+                    className="transition-colors hover:text-[var(--fg)]"
                   >
                     Labs
                   </a>
@@ -108,20 +128,29 @@ export function SiteFooter() {
               </ul>
             </div>
 
-            <div className="space-y-3">
-              <div className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.14em] text-[var(--fg-faint)]">
+            <div>
+              <p className="mb-3.5 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-[var(--fg-faint)]">
                 Elsewhere
-              </div>
-              <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
+              </p>
+              <ul className="grid gap-2 text-sm text-[var(--fg-muted)]">
+                <li>
+                  <a
+                    href="https://www.buildkre.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-[var(--fg)]"
+                  >
+                    buildkre.com
+                  </a>
+                </li>
                 <li>
                   <a
                     href="https://github.com/imdevanshrajesh/buildkre-ai-dev-stack"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-[var(--fg)]"
+                    className="transition-colors hover:text-[var(--fg)]"
                   >
-                    <span>Skills Repo</span>
-                    <ArrowUpRight className="h-3 w-3" />
+                    Skills GitHub
                   </a>
                 </li>
                 <li>
@@ -129,7 +158,7 @@ export function SiteFooter() {
                     href="https://github.com/buildkre"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--fg)]"
+                    className="transition-colors hover:text-[var(--fg)]"
                   >
                     BuildKRE GitHub
                   </a>
@@ -139,9 +168,19 @@ export function SiteFooter() {
                     href="https://discord.gg/uGFcuqmn6u"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--fg)]"
+                    className="transition-colors hover:text-[var(--fg)]"
                   >
                     Discord
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://labs.buildkre.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-[var(--fg)]"
+                  >
+                    Labs
                   </a>
                 </li>
               </ul>
@@ -149,17 +188,22 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] py-6 text-xs text-[var(--fg-faint)]">
-          <span>MIT License · Buildkre Skills</span>
-          <span className="font-mono">Part of buildkre.com</span>
+        <div className="mt-14 flex flex-col justify-between gap-2 border-t border-[var(--line)] pt-5 text-[0.88rem] text-[var(--fg-faint)] md:flex-row">
+          <p>© 2026 BuildKRE</p>
+          <p>Curated selection of third-party &amp; open-source developer tools · MIT CLI</p>
         </div>
+      </div>
 
-        <div
-          aria-hidden="true"
-          className="font-display select-none overflow-hidden whitespace-nowrap pt-4 text-center text-[clamp(3.2rem,14vw,10.5rem)] font-extrabold leading-[0.76] tracking-[-0.055em] text-[var(--line)]"
-        >
-          buildkre skills
-        </div>
+      <div className="relative mt-6 w-full overflow-hidden leading-[0]">
+        <HalftoneWordmark
+          wordmark="buildkre"
+          preset={theme === "light" ? "paper" : "night"}
+          palette={
+            theme === "light"
+              ? { background: "transparent", ink: "#161513", warm: "#c2361c" }
+              : { background: "transparent", ink: "#f0ede6", warm: "#e9762b" }
+          }
+        />
       </div>
     </footer>
   );

@@ -6,6 +6,16 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Ensure Homebrew paths are discoverable in non-login macOS shells
+if [ "$(uname -s 2>/dev/null || true)" = "Darwin" ]; then
+  for _bk_bin in /opt/homebrew/bin /usr/local/bin; do
+    if [ -d "${_bk_bin}" ] && [[ ":${PATH}:" != *":${_bk_bin}:"* ]]; then
+      PATH="${_bk_bin}:${PATH}"
+    fi
+  done
+  export PATH
+fi
+
 # Prefer the unified cross-platform Node.js CLI when Node.js is available
 if command -v node >/dev/null 2>&1 && [ -f "${REPO_ROOT}/scripts/buildkre.mjs" ] && [ "${BUILDKRE_FORCE_BASH:-0}" != "1" ]; then
   exec node "${REPO_ROOT}/scripts/buildkre.mjs" "$@"
