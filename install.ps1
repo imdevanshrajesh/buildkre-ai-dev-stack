@@ -38,7 +38,7 @@ try {
   }
   New-Item -ItemType Directory -Path $InstallDir | Out-Null
 
-  $IncludeItems = @("buildkre", "buildkre.cmd", "buildkre.ps1", "LICENSE", "THIRD_PARTY_NOTICES.md", "catalog", "packages", "scripts", "skills")
+  $IncludeItems = @("buildkre", "buildkre.cmd", "buildkre.ps1", "LICENSE", "THIRD_PARTY_NOTICES.md", "catalog", "mcp", "packages", "scripts", "skills")
   foreach ($Item in $IncludeItems) {
     $Src = Join-Path $RootFolder.FullName $Item
     if (Test-Path $Src) {

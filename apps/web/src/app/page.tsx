@@ -20,7 +20,7 @@ const FOCUS_DOMAINS = [
   {
     index: "03",
     title: "UI/UX & animation",
-    detail: "Design systems, accessibility audits, Remotion video, Manim CE, GSAP, Three.js, and Blender MCP.",
+    detail: "Design systems, accessibility audits, Blender 3D & procedural animation, Official Blender MCP, Remotion, Manim CE, GSAP, Three.js, and Rive.",
   },
   {
     index: "04",
@@ -58,7 +58,7 @@ export default function HomePage() {
     {
       num: "03",
       title: "MCP & Sandboxes",
-      summary: `${servers.length} MCP servers (Chrome DevTools, Playwright, Blender MCP) plus Docker Sandboxes (sbx).`,
+      summary: `${servers.length} MCP servers (Chrome DevTools, Playwright, Official Blender MCP) plus Docker Sandboxes (sbx).`,
       href: "/integrations",
       cta: "View integrations",
     },

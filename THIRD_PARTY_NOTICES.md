@@ -11,6 +11,9 @@
 | Impeccable | https://github.com/pbakaus/impeccable | Apache-2.0 |
 | Cloudflare Security Audit Skill | https://github.com/cloudflare/security-audit-skill | MIT |
 | Remotion Skills | https://github.com/remotion-dev/skills | Repo license unverified; Remotion framework uses custom commercial terms (>3 employees) |
+| Blender Procedural Animation Skill | https://github.com/remi-kailli/blender-procedural-animation-skill | MIT (code, skills, docs; upstream `media/` brand assets are all rights reserved) |
+| GPT 3D Skill | https://github.com/grapeot/gpt_3d_skill | Unspecified (no `LICENSE` file in upstream repository) |
+| Official Blender MCP | https://projects.blender.org/lab/blender_mcp | GPL-3.0-or-later |
 | Semgrep | https://github.com/semgrep/semgrep | LGPL-2.1 (engine) / Semgrep Rules License v1.0 (registry rules) |
 | OSV-Scanner | https://github.com/google/osv-scanner | Apache-2.0 |
 | Betterleaks | https://github.com/betterleaks/betterleaks | MIT |

@@ -114,7 +114,7 @@ copy_runtime_only() {
   local src="$1"
   local dst="$2"
   mkdir -p "${dst}"
-  for item in buildkre buildkre.cmd buildkre.ps1 LICENSE THIRD_PARTY_NOTICES.md catalog packages scripts skills; do
+  for item in buildkre buildkre.cmd buildkre.ps1 LICENSE THIRD_PARTY_NOTICES.md catalog mcp packages scripts skills; do
     if [ -e "${src}/${item}" ]; then
       cp -R "${src}/${item}" "${dst}/${item}"
     fi
@@ -133,7 +133,7 @@ elif command -v git >/dev/null 2>&1; then
   git clone --quiet --depth 1 --filter=blob:none --sparse --branch "${REF}" "${REPO_URL}.git" "${TMP_WORK}/repo"
   (
     cd "${TMP_WORK}/repo"
-    git sparse-checkout set --cone catalog packages scripts skills >/dev/null 2>&1 || true
+    git sparse-checkout set --cone catalog mcp packages scripts skills >/dev/null 2>&1 || true
   )
   copy_runtime_only "${TMP_WORK}/repo" "${STAGE_DIR}"
 elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then

@@ -87,5 +87,22 @@ export function adaptInstallCommand(rawCommand, method, agent = "antigravity") {
       .replace(/--ai antigravity\b/g, `--ai ${mapped}`)
       .replace(/--providers=antigravity\b/g, `--providers=${mapped}`);
   }
+  if (method === "git-clone") {
+    const projectMap = {
+      antigravity: ".agents/skills",
+      codex: ".agents/skills",
+      opencode: ".opencode/skills",
+      "claude-code": ".claude/skills",
+    };
+    const globalMap = {
+      antigravity: "~/.gemini/config/skills",
+      codex: "~/.agents/skills",
+      opencode: "~/.config/opencode/skills",
+      "claude-code": "~/.claude/skills",
+    };
+    return rawCommand
+      .replace(/\.agents\/skills\b/g, projectMap[agent] || ".agents/skills")
+      .replace(/~\/\.gemini\/config\/skills\b/g, globalMap[agent] || "~/.gemini/config/skills");
+  }
   return rawCommand;
 }

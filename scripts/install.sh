@@ -205,6 +205,97 @@ install_one_skill() {
     return 0
   fi
 
+  # Method A2: Upstream git repository skill (clone, strip .git, ensure SKILL.md router)
+  if [ "${method}" = "git-clone" ]; then
+    if [ "${DRY_RUN}" = "true" ]; then
+      log_dry "Would clone '${repo}' into '${dest_dir}', strip '.git', and ensure '${dest_dir}/SKILL.md'"
+      log_dry "Would record '${sid}' in '${SKILLS_DIR}/.buildkre-manifest.json'"
+      INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
+      return 0
+    fi
+
+    local slug purpose tmp_clone_parent clone_dir clone_url
+    slug="$(get_skill_field "${sid}" "upstream_skill_slug")"
+    purpose="$(get_skill_field "${sid}" "purpose")"
+    tmp_clone_parent="$(mktemp -d "${TMPDIR:-/tmp}/buildkre-git-skill.XXXXXX")"
+    clone_dir="${tmp_clone_parent}/${sid}"
+    clone_url="${repo}"
+    case "${clone_url}" in
+      http://*.git|https://*.git) ;;
+      http://*|https://*) clone_url="${clone_url}.git" ;;
+    esac
+
+    log_info "Installing '${sid}' from upstream git repository (${repo})..."
+    if ! git clone --depth 1 --quiet "${clone_url}" "${clone_dir}"; then
+      rm -rf "${tmp_clone_parent}"
+      log_error "Upstream git clone failed for '${sid}': ${clone_url}"
+      FAILED_COUNT=$((FAILED_COUNT + 1))
+      return 0
+    fi
+    rm -rf "${clone_dir}/.git"
+
+    python3 - "${clone_dir}" "${sid}" "${slug}" "${purpose}" <<'PY'
+import json, pathlib, re, sys
+
+clone_dir = pathlib.Path(sys.argv[1]).resolve()
+sid, slug, purpose = sys.argv[2], sys.argv[3], sys.argv[4]
+skill_md = clone_dir / "SKILL.md"
+if skill_md.exists():
+    sys.exit(0)
+
+candidates = []
+if slug:
+    candidates.append(clone_dir / "skills" / f"{slug}.md")
+    candidates.append(clone_dir / f"{slug}.md")
+candidates.append(clone_dir / "README.md")
+
+source_path = next((p for p in candidates if p.exists()), None)
+if source_path is None:
+    sys.exit(0)
+
+source_dir = source_path.parent
+body = source_path.read_text(encoding="utf-8")
+
+if source_dir != clone_dir:
+    def rewrite(match):
+        raw = match.group(1)
+        if raw.startswith(("http://", "https://", "#", "mailto:")):
+            return match.group(0)
+        file_part, _, hash_part = raw.partition("#")
+        if not file_part:
+            return match.group(0)
+        resolved = (source_dir / file_part).resolve()
+        try:
+            rel = resolved.relative_to(clone_dir).as_posix()
+        except ValueError:
+            return match.group(0)
+        if resolved.exists():
+            return f"]({rel}{'#' + hash_part if hash_part else ''})"
+        return match.group(0)
+
+    body = re.sub(r"\]\(([^)]+)\)", rewrite, body)
+
+frontmatter = f"---\nname: {sid}\ndescription: {json.dumps(purpose)}\n---\n\n"
+skill_md.write_text(frontmatter + body, encoding="utf-8")
+PY
+
+    if [ ! -f "${clone_dir}/SKILL.md" ]; then
+      rm -rf "${tmp_clone_parent}"
+      log_error "Cloned skill '${sid}' has no SKILL.md entrypoint in '${clone_dir}'."
+      FAILED_COUNT=$((FAILED_COUNT + 1))
+      return 0
+    fi
+
+    mkdir -p "${SKILLS_DIR}"
+    rm -rf "${dest_dir}"
+    cp -R "${clone_dir}" "${dest_dir}"
+    rm -rf "${tmp_clone_parent}"
+    record_managed_skill "${SKILLS_DIR}" "${sid}" "${repo}" "${method}" "${SCOPE}" "${AGENT}"
+    log_ok "Installed '${sid}' (${AGENT}, ${SCOPE} scope) -> ${dest_dir}"
+    INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
+    return 0
+  fi
+
   # Method B & C: Upstream third-party skill via Vercel Skills CLI or dedicated CLI
   if [ "${SCOPE}" = "global" ]; then
     cmd="$(get_skill_field "${sid}" "install_command_global")"

@@ -3,6 +3,17 @@
 All notable changes to `buildkre-ai-dev-stack` are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- Added all 10 skills from `remi-kailli/blender-procedural-animation-skill` (`procedural-blender-animation` pilot + 9 `three-d-*` craft skills) under the `animation` category.
+- Added `gpt-3d-skill` (`grapeot/gpt_3d_skill`) under the `animation` category with new `git-clone` installer support in `scripts/buildkre.mjs` and `scripts/install.sh` (clones upstream, strips `.git`, and generates a root `SKILL.md` router entrypoint across all 4 supported agents).
+- Added `mcp/3d-animation/README.md` and `mcp/3d-animation/mcp_config.example.json` for Official Blender MCP (`projects.blender.org/lab/blender_mcp`).
+
+### Changed
+- Updated `blender-mcp` in `catalog/mcp-servers.json` to the **Official Blender MCP (Blender Lab)** (`https://projects.blender.org/lab/blender_mcp`, `GPL-3.0-or-later`, `uvx --from git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp blender-mcp`).
+- Updated `install.sh` and `install.ps1` standalone installers to include `mcp/` templates alongside `catalog/`, `packages/`, `scripts/`, and `skills/`.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

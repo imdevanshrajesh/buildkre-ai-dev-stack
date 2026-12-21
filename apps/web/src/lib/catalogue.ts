@@ -97,7 +97,7 @@ export function getSkillUsageGuidance(skill: SkillEntry): string {
     documentation:
       "Invoke when bootstrapping repository docs or auditing README, ARCHITECTURE, API, SECURITY, and CHANGELOG files against actual code.",
     animation:
-      "Invoke when creating programmatic React videos (Remotion) or mathematical/technical explainer animations (Manim CE).",
+      "Invoke when producing 3D films or procedural models in Blender (Procedural Blender Animation, GPT 3D Skill), creating programmatic React videos (Remotion), or mathematical explainer animations (Manim CE).",
   };
   return map[skill.category] || "Invoke when working in this domain inside a supported coding agent.";
 }
@@ -141,7 +141,10 @@ export function buildDevelopmentStackItems(catalogue: BuildkreCatalogue): StackI
       stackGroup,
       resourceKind: "Agent Skill",
       supportedAgents:
-        skill.install_method === "local-copy" || skill.vercel_skills_cli || skill.install_method === "dedicated-cli"
+        skill.install_method === "local-copy" ||
+        skill.install_method === "git-clone" ||
+        skill.vercel_skills_cli ||
+        skill.install_method === "dedicated-cli"
           ? allAgentIds.map((k) => catalogue.compatibility.agents[k].name)
           : ["Google Antigravity"],
       installAvailability:

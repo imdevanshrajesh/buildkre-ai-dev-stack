@@ -6,7 +6,7 @@
 
 [![OS: macOS · Windows · Linux](https://img.shields.io/badge/OS-macOS%20%7C%20Windows%20%7C%20Linux-0078D4?style=flat-square)](#prerequisites--supported-agents)
 [![Primary Agent: Antigravity](https://img.shields.io/badge/Agent-Antigravity%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Claude%20Code-4285F4?style=flat-square)](#prerequisites--supported-agents)
-[![Catalog Verified](https://img.shields.io/badge/Catalog%20Verified-2026--12--20-2ea44f?style=flat-square)](docs/research-report.md)
+[![Catalog Verified](https://img.shields.io/badge/Catalog%20Verified-2026--12--21-2ea44f?style=flat-square)](docs/research-report.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 [Quick Start](#quick-start) · [Website (`apps/web`)](#public-website) · [Docker Sandboxes](#docker-sandboxes-sbx) · [Skills Catalog](#skills-catalog) · [Tools & MCP](#tools--mcp-servers) · [Applications](#applications-directory) · [Docs](#documentation)
@@ -24,7 +24,7 @@ Modern AI-assisted engineering mixes four different layers that are often confla
 | **Third-Party Agent Skills** | Upstream `SKILL.md` bundles | Installed from official repos via `--copy` | Agent skills dir (`.agents/skills/`, etc.) |
 | **Custom Buildkre Skills** | `buildkre-project-documentation`, `manim-development` | Maintained locally under [`skills/`](skills) | Copied cleanly into target skills dir |
 | **Dev & Security Tools** | Semgrep, OSV-Scanner, Betterleaks, Trivy, CodeQL, Playwright, UI/animation libs | Installed via Homebrew / npm (`tools/`) | System CLI or project `package.json` |
-| **MCP Servers** | Chrome DevTools MCP, Playwright MCP, Blender MCP | Configured via [`mcp/`](mcp) templates | `.agents/mcp_config.json` or global config |
+| **MCP Servers** | Chrome DevTools MCP, Playwright MCP, Official Blender MCP | Configured via [`mcp/`](mcp) templates | `.agents/mcp_config.json` or global config |
 | **Applications Directory** | 27 curated desktop & web apps ([`catalog/applications.json`](catalog/applications.json)) | Link-only reference directory on [`apps/web`](apps/web) | Official vendor download pages |
 
 > [!IMPORTANT]
@@ -220,10 +220,10 @@ Buildkre integrates the official **Docker Sandboxes CLI (`sbx`)** (distinct from
 
 ## Skills Catalog
 
-Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (15 verified skills, audited `2026-12-20`).
+Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (26 verified skills, audited `2026-12-21`).
 
 <details open>
-<summary><strong>15 Cataloged Agent Skills</strong> — Planning, Design, Engineering, Security, Documentation & Animation</summary>
+<summary><strong>26 Cataloged Agent Skills</strong> — Planning, Design, Engineering, Security, Documentation & Animation / 3D</summary>
 
 | Skill | Category | Source / License | Compatibility & Notes | Quick Install |
 | :--- | :--- | :--- | :--- | :--- |
@@ -242,6 +242,9 @@ Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (15 verifi
 | **Buildkre Project Documentation** (`buildkre-project-documentation`) | Documentation | [Local Custom Skill](skills/documentation/buildkre-project-documentation) · `MIT` | Native Antigravity & multi-agent | `buildkre install --skill buildkre-project-documentation` |
 | **Remotion Best Practices** (`remotion-best-practices`) | Animation | [remotion-dev/skills](https://github.com/remotion-dev/skills) · `Unverified` | Check Remotion commercial terms | `buildkre install --skill remotion-best-practices` |
 | **Manim Development** (`manim-development`) | Animation | [Local Custom Skill](skills/animation/manim-development) · `MIT` | Native; targets Manim CE `v0.22.1+` | `buildkre install --skill manim-development` |
+| **Procedural Blender Animation (Pilot)** (`procedural-blender-animation`) | Animation | [remi-kailli/blender-procedural-animation-skill](https://github.com/remi-kailli/blender-procedural-animation-skill) · `MIT` | Pilot skill + 9 `three-d-*` craft skills (`--copy`) | `buildkre install --skill procedural-blender-animation` |
+| **3D Craft Suite** (`three-d-modeling`, `three-d-rigging`, `three-d-body-animation`, `three-d-hands-contacts`, `three-d-staging`, `three-d-mise-en-scene`, `three-d-lookdev`, `three-d-quality-review`, `three-d-finishing`) | Animation | [remi-kailli/blender-procedural-animation-skill](https://github.com/remi-kailli/blender-procedural-animation-skill) · `MIT` | 9 specialist Blender Python production skills | `buildkre install --category animation` |
+| **GPT 3D Skill** (`gpt-3d-skill`) | Animation | [grapeot/gpt_3d_skill](https://github.com/grapeot/gpt_3d_skill) · `UNSPECIFIED` | Cloned + wrapped with `SKILL.md` router (`skills/skill_gpt_3d.md`) | `buildkre install --skill gpt-3d-skill` |
 
 </details>
 
@@ -289,13 +292,13 @@ Development tools, security scanners, UI registries, and MCP servers live in [`c
 </details>
 
 <details>
-<summary><strong>MCP Servers</strong> — Browser Inspection & Automation (2 entries)</summary>
+<summary><strong>MCP Servers</strong> — Browser Inspection & 3D Control (3 entries)</summary>
 
 | Server | Source & Version | License | Configuration |
 | :--- | :--- | :--- | :--- |
 | **Chrome DevTools MCP** | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) (`v1.17.0`) | `BSD-3-Clause` | Pre-bundled in Antigravity 2.0 (`/browser`); template in [`mcp/browser/mcp_config.example.json`](mcp/browser/mcp_config.example.json) |
 | **Playwright MCP** | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) (`0.0.87`) | `Apache-2.0` | `npx -y @playwright/mcp@latest` (see [`catalog/mcp-servers.json`](catalog/mcp-servers.json)) |
-| **Blender MCP** | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) / [Blender Lab](https://www.blender.org/lab/mcp-server/) | `MIT` | `uvx mcp-for-blender` (port `9876`, see [`catalog/mcp-servers.json`](catalog/mcp-servers.json)) |
+| **Official Blender MCP** | [lab/blender_mcp](https://projects.blender.org/lab/blender_mcp) (`v1.0.2` / Blender `>=5.1.0`) | `GPL-3.0-or-later` | `uvx --from git+https://projects.blender.org/lab/blender_mcp.git#subdirectory=mcp blender-mcp` (template in [`mcp/3d-animation/mcp_config.example.json`](mcp/3d-animation/mcp_config.example.json)) |
 
 > Never attach browser MCP servers to a personal browser profile with active authenticated sessions.
 
@@ -359,7 +362,7 @@ buildkre-ai-dev-stack/
 ├── catalog/                         # Single source of truth (skills, tools, mcp, compatibility, applications)
 ├── skills/                          # Category references + custom Buildkre SKILL.md bundles
 ├── tools/                           # Security, testing, code-quality, performance & animation docs/scripts
-├── mcp/browser/                     # Antigravity mcp_config.json template (Chrome DevTools MCP)
+├── mcp/                             # Antigravity mcp_config.json templates (browser & 3d-animation)
 ├── workflows/                       # 8 reusable engineering workflows (A-G + planning)
 ├── templates/                       # README, ARCHITECTURE, and SECURITY project templates
 ├── scripts/                         # buildkre.mjs + install.sh, update.sh, uninstall.sh, verify.sh + lib/common.sh

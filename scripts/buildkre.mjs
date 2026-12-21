@@ -158,6 +158,56 @@ function parseFlags(args, { allowSelection = false, allowForce = false } = {}) {
   return opts;
 }
 
+function ensureGitSkillEntrypoint(cloneDir, skill) {
+  const skillMdPath = path.join(cloneDir, "SKILL.md");
+  if (fs.existsSync(skillMdPath)) return;
+
+  const candidates = [];
+  if (skill.upstream_skill_slug) {
+    candidates.push(path.join(cloneDir, "skills", `${skill.upstream_skill_slug}.md`));
+    candidates.push(path.join(cloneDir, `${skill.upstream_skill_slug}.md`));
+  }
+  candidates.push(path.join(cloneDir, "README.md"));
+
+  const sourcePath = candidates.find((p) => fs.existsSync(p));
+  if (!sourcePath) return;
+
+  const sourceDir = path.dirname(sourcePath);
+  const relFromClone = path.relative(cloneDir, sourceDir);
+  let body = fs.readFileSync(sourcePath, "utf8");
+
+  if (relFromClone && relFromClone !== ".") {
+    body = body.replace(/\]\(([^)]+)\)/g, (full, rawTarget) => {
+      if (
+        rawTarget.startsWith("http://") ||
+        rawTarget.startsWith("https://") ||
+        rawTarget.startsWith("#") ||
+        rawTarget.startsWith("mailto:")
+      ) {
+        return full;
+      }
+      const [filePart, hashPart] = rawTarget.split("#");
+      if (!filePart) return full;
+      const resolved = path.resolve(sourceDir, filePart);
+      if (fs.existsSync(resolved) && resolved.startsWith(cloneDir)) {
+        const rel = path.relative(cloneDir, resolved).split(path.sep).join("/");
+        return `](${rel}${hashPart ? `#${hashPart}` : ""})`;
+      }
+      return full;
+    });
+  }
+
+  const frontmatter = [
+    "---",
+    `name: ${skill.id}`,
+    `description: ${JSON.stringify(skill.purpose)}`,
+    "---",
+    "",
+  ].join("\n");
+
+  fs.writeFileSync(skillMdPath, `${frontmatter}${body}`, "utf8");
+}
+
 function runInstall(args) {
   const opts = parseFlags(args, { allowSelection: true, allowForce: true });
   if (opts.help) {
@@ -278,6 +328,51 @@ function runInstall(args) {
       recordManagedSkill(skillsDir, s.id, s.repository, s.install_method, opts.scope, opts.agent);
       logOk(`Installed custom skill '${s.id}' -> ${destDir}`);
       installed += 1;
+      continue;
+    }
+
+    if (s.install_method === "git-clone") {
+      if (opts.dryRun) {
+        logDry(
+          `Would clone '${s.repository}' into '${destDir}', remove '.git', and ensure '${path.join(destDir, "SKILL.md")}'`
+        );
+        logDry(`Would record '${s.id}' in '${manifestPath(skillsDir)}'`);
+        installed += 1;
+        continue;
+      }
+
+      logInfo(`Installing '${s.id}' from upstream git repository (${s.repository})...`);
+      const tmpParent = fs.mkdtempSync(path.join(os.tmpdir(), "buildkre-git-skill-"));
+      const cloneDir = path.join(tmpParent, s.id);
+      try {
+        const cloneUrl =
+          s.repository.startsWith("http") && !s.repository.endsWith(".git")
+            ? `${s.repository}.git`
+            : s.repository;
+        const res = spawnSync("git", ["clone", "--depth", "1", "--quiet", cloneUrl, cloneDir], {
+          stdio: "inherit",
+        });
+        if (res.status !== 0) {
+          logError(`Upstream git clone failed for '${s.id}': ${cloneUrl}`);
+          failed += 1;
+          continue;
+        }
+        fs.rmSync(path.join(cloneDir, ".git"), { recursive: true, force: true });
+        ensureGitSkillEntrypoint(cloneDir, s);
+        if (!fs.existsSync(path.join(cloneDir, "SKILL.md"))) {
+          logError(`Cloned skill '${s.id}' has no SKILL.md entrypoint in '${cloneDir}'.`);
+          failed += 1;
+          continue;
+        }
+        fs.mkdirSync(skillsDir, { recursive: true });
+        fs.rmSync(destDir, { recursive: true, force: true });
+        fs.cpSync(cloneDir, destDir, { recursive: true });
+        recordManagedSkill(skillsDir, s.id, s.repository, s.install_method, opts.scope, opts.agent);
+        logOk(`Installed '${s.id}' (${opts.agent}, ${opts.scope} scope) -> ${destDir}`);
+        installed += 1;
+      } finally {
+        fs.rmSync(tmpParent, { recursive: true, force: true });
+      }
       continue;
     }
 
@@ -920,7 +1015,7 @@ async function runInteractive(dryRunFlag) {
 
     console.error(`${C.bold}${C.cyan}Buildkre Developer Environment${C.reset}`);
     console.error(`  ${C.bold}1.${C.reset} Skills                 ${C.dim}(Install Agent Skills — global or project)${C.reset}`);
-    console.error(`  ${C.bold}2.${C.reset} MCP Integrations       ${C.dim}(Chrome DevTools, Playwright, Blender MCP)${C.reset}`);
+    console.error(`  ${C.bold}2.${C.reset} MCP Integrations       ${C.dim}(Chrome DevTools, Playwright, Official Blender MCP)${C.reset}`);
     console.error(`  ${C.bold}3.${C.reset} Development Tools      ${C.dim}(Security scanners, linters, Playwright, libs)${C.reset}`);
     console.error(`  ${C.bold}4.${C.reset} Docker Sandboxes       ${C.dim}(Install or verify official sbx CLI)${C.reset}`);
     console.error(`  ${C.bold}5.${C.reset} Applications Catalogue ${C.dim}(Browse curated official desktop & web apps)${C.reset}`);

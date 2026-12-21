@@ -241,6 +241,73 @@ assert_ok "standalone buildkre shim installs custom skill into separate user pro
 assert_ok "external user project received SKILL.md" \
   test -f "${TMP_DIR}/external_user_project/.agents/skills/buildkre-project-documentation/SKILL.md"
 
+# 17. Blender 3D skills & Official Blender MCP catalog + git-clone installer lifecycle
+assert_ok "catalog includes procedural-blender-animation, three-d-* skills, gpt-3d-skill, and Official Blender MCP" \
+  node -e "import('${REPO_ROOT}/packages/catalogue/index.mjs').then(m => {
+    const c = m.loadCatalogue();
+    const ids = new Set(c.skills.skills.map(s => s.id));
+    for (const req of ['procedural-blender-animation', 'three-d-modeling', 'three-d-rigging', 'three-d-body-animation', 'three-d-hands-contacts', 'three-d-staging', 'three-d-mise-en-scene', 'three-d-lookdev', 'three-d-quality-review', 'three-d-finishing', 'gpt-3d-skill']) {
+      if (!ids.has(req)) process.exit(1);
+    }
+    const bmcp = c.mcp.servers.find(s => s.id === 'blender-mcp');
+    if (!bmcp || bmcp.repository !== 'https://projects.blender.org/lab/blender_mcp') process.exit(1);
+  })"
+assert_ok "install.sh --category animation --dry-run succeeds" \
+  "${REPO_ROOT}/scripts/install.sh" --category animation --dry-run --project-dir "${TMP_DIR}/proj_anim_dry"
+assert_ok "./buildkre install --skill gpt-3d-skill --dry-run succeeds" \
+  "${REPO_ROOT}/buildkre" install --skill gpt-3d-skill --dry-run --project-dir "${TMP_DIR}/proj_anim_dry"
+
+# Isolated offline git-clone fixture test (verifies .git strip, SKILL.md router generation, verify, update, uninstall)
+mkdir -p "${TMP_DIR}/git_skill_fixture/skills" "${TMP_DIR}/git_skill_fixture/templates"
+echo "# Sub Skill" > "${TMP_DIR}/git_skill_fixture/skills/modeling.md"
+echo "# Template" > "${TMP_DIR}/git_skill_fixture/templates/viewer.md"
+cat > "${TMP_DIR}/git_skill_fixture/skills/router_entry.md" <<'MD'
+# Router Entry
+Use [modeling](modeling.md) and [viewer](../templates/viewer.md).
+MD
+git -C "${TMP_DIR}/git_skill_fixture" init -q
+git -C "${TMP_DIR}/git_skill_fixture" config user.email "test@example.com"
+git -C "${TMP_DIR}/git_skill_fixture" config user.name "Test"
+git -C "${TMP_DIR}/git_skill_fixture" add .
+git -C "${TMP_DIR}/git_skill_fixture" commit -q -m "fixture"
+cat > "${TMP_DIR}/git-clone-skills.json" <<JSON
+{
+  "schema_version": "1.0.0",
+  "skills": [
+    {
+      "id": "demo-git-skill",
+      "name": "Demo Git Skill",
+      "category": "animation",
+      "status": "verified",
+      "repository": "file://${TMP_DIR}/git_skill_fixture",
+      "upstream_skill_slug": "router_entry",
+      "skill_md_path": "skills/router_entry.md",
+      "install_method": "git-clone",
+      "install_command_project": "git clone --depth 1 file://${TMP_DIR}/git_skill_fixture .agents/skills/demo-git-skill",
+      "install_command_global": "git clone --depth 1 file://${TMP_DIR}/git_skill_fixture ~/.gemini/config/skills/demo-git-skill",
+      "purpose": "Synthetic fixture for testing git-clone skill wrapping.",
+      "license": "MIT",
+      "dependencies": ["git"]
+    }
+  ]
+}
+JSON
+mkdir -p "${TMP_DIR}/proj_git_skill"
+assert_ok "./buildkre install installs git-clone skill cleanly" \
+  env BUILDKRE_CATALOG_SKILLS="${TMP_DIR}/git-clone-skills.json" \
+  "${REPO_ROOT}/buildkre" install --skill demo-git-skill --project-dir "${TMP_DIR}/proj_git_skill"
+assert_ok "git-clone skill stripped .git directory" \
+  test ! -d "${TMP_DIR}/proj_git_skill/.agents/skills/demo-git-skill/.git"
+assert_ok "git-clone skill generated root SKILL.md with frontmatter and rewritten links" \
+  bash -c 'grep -q "^name: demo-git-skill" "$1" && grep -q "skills/modeling.md" "$1" && grep -q "templates/viewer.md" "$1"' _ "${TMP_DIR}/proj_git_skill/.agents/skills/demo-git-skill/SKILL.md"
+assert_ok "./buildkre verify passes on installed git-clone skill" \
+  "${REPO_ROOT}/buildkre" verify --project-dir "${TMP_DIR}/proj_git_skill"
+assert_ok "install.sh installs git-clone skill cleanly (--force)" \
+  env BUILDKRE_CATALOG_SKILLS="${TMP_DIR}/git-clone-skills.json" \
+  "${REPO_ROOT}/scripts/install.sh" --skill demo-git-skill --force --project-dir "${TMP_DIR}/proj_git_skill"
+assert_ok "./buildkre uninstall removes git-clone skill cleanly" \
+  "${REPO_ROOT}/buildkre" uninstall --skill demo-git-skill --project-dir "${TMP_DIR}/proj_git_skill"
+
 echo ""
 echo "=== Test Summary: PASS=${PASS}, FAIL=${FAIL} ==="
 if [ "${FAIL}" -gt 0 ]; then
