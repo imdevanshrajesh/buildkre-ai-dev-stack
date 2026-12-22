@@ -52,14 +52,25 @@ Requirements:
 - Create output directories automatically with `os.makedirs(output_dir, exist_ok=True)`.
 
 ### Step 3 — Configure NVIDIA Web GPU Rendering (Cycles)
-Prepare Cycles to use the detected NVIDIA GPU:
+Prepare Cycles to use the detected NVIDIA GPU without duplicate devices or missing denoiser crashes:
 
-1. Prefer `OPTIX` as `compute_device_type`.
-2. Fall back to `CUDA` if `OPTIX` is unavailable.
-3. Call `prefs.get_devices()` and enable all non-CPU GPU devices (`d.use = d.type != "CPU"`).
-4. Set `scene.cycles.device = "GPU"`.
-5. **Never silently fall back to CPU**: if no GPU device is detected, print a clear diagnostic error and exit non-zero unless an explicit CPU fallback override environment variable (such as `ALLOW_CPU_FALLBACK=1`) is set.
-6. Remove settings that unnecessarily restrict GPU rendering, configure GPU-compatible denoising, and verify full compatibility with Blender 5.3.1+.
+1. **Select a single backend cleanly (`OPTIX` -> `CUDA`)**:
+   - Prefer `OPTIX` as `compute_device_type`; fall back to `CUDA` if `OPTIX` has no usable device or fails initialization.
+   - Call `prefs.get_devices()` and **filter devices to match the active backend**:
+     ```python
+     d.use = (d.type == selected_backend)
+     ```
+     **Never** enable `d.type != "CPU"` blindly — containers often expose both `'NVIDIA L4 (CUDA)'` and `'NVIDIA L4 (OPTIX)'` for the same physical GPU, which causes duplicate device enabling.
+   - Assert at least one device matches `selected_backend` before choosing it, and set `scene.cycles.device = "GPU"`.
+2. **Never silently fall back to CPU**:
+   - If no GPU device is detected for `OPTIX` or `CUDA`, print a clear diagnostic error and exit non-zero (`sys.exit(1)`) unless an explicit CPU fallback override environment variable (`ALLOW_CPU_FALLBACK=1`) is set.
+3. **Configure Denoising Safely for Web GPU Containers**:
+   - Web GPU Linux containers frequently have OptiX raytracing enabled while lacking NVIDIA's external OptiX denoiser weights file (`/usr/share/nvidia/nvoptix.bin`), causing `Could not open optix denoiser weights file /usr/share/nvidia/nvoptix.bin` / `Failed to create OptiX denoiser` at render start.
+   - Default `scene.cycles.denoiser` to `"OPENIMAGEDENOISE"` (bundled in Blender 5.3.1+) with `denoising_use_gpu = True`.
+   - Select `"OPTIX"` denoiser **only** when `/usr/share/nvidia/nvoptix.bin` exists on disk (or when `DENOISER=OPTIX` is explicitly set).
+   - Wrap `bpy.ops.render.render(...)` in a `RuntimeError` guard: if GPU denoiser initialization fails at render time, switch to CPU `OPENIMAGEDENOISE` (`denoising_use_gpu = False`) and retry while keeping Cycles raytracing itself on the NVIDIA GPU (`scene.cycles.device = "GPU"`).
+   - Support `USE_DENOISING=0` to disable Cycles denoising when relying solely on script post-processing.
+4. Remove settings that unnecessarily restrict GPU rendering and verify full compatibility with Blender 5.3.1+.
 
 ### Step 4 — Unify the Main Rendering Entry Point
 Consolidate execution behind the single main entry-point script (preserving its original filename, e.g. `final_polish_and_render.py`):
@@ -67,8 +78,8 @@ Consolidate execution behind the single main entry-point script (preserving its 
 - Open and use the selected `.blend` scene (passed via CLI or resolved in `BLENDER_PROJECT_DIR`).
 - Apply intended cinematic polishing, lighting, and lookdev adjustments once (eliminating duplicate or conflicting passes).
 - Preserve composition, camera, animation, materials, and visual direction.
-- Save the polished `.blend` file cleanly.
-- Render using Cycles on GPU.
+- Save the polished `.blend` file cleanly (unless `SAVE_BLEND=0` is set for dry/smoke runs).
+- Render using Cycles on GPU (with the `RuntimeError` denoiser fallback guard).
 - Run the existing post-processing pipeline (god-rays, bloom, grading, compositing) using Blender's bundled Python and NumPy without unnecessary external dependencies or downloads.
 - Write raw and final PNG frames with predictable filenames to `BLENDER_OUTPUT_DIR`.
 - Print per-frame progress and timing information, and fail loudly on errors without silently claiming success.
@@ -85,6 +96,10 @@ Support these environment variables without requiring source-code edits:
 | `SKIP_EXISTING` | When truthy (`1` / `true`), skip frames whose final PNG already exists |
 | `BLENDER_PROJECT_DIR` | Root directory containing `.blend`, scripts, and assets |
 | `BLENDER_OUTPUT_DIR` | Destination directory for rendered outputs |
+| `DENOISER` | Optional Cycles denoiser override (`OPENIMAGEDENOISE` default; `OPTIX` only if weights exist or forced) |
+| `USE_DENOISING` | Set to `0` to disable Cycles denoising (defaults to enabled) |
+| `ALLOW_CPU_FALLBACK` | Set to `1` to allow explicit CPU fallback for local smoke tests without a GPU |
+| `SAVE_BLEND` | Set to `0` to skip overwriting the `.blend` file during smoke tests |
 
 - Derive the default frame range from the `.blend` scene's actual `scene.frame_start` .. `scene.frame_end`.
 - Ensure a single-frame smoke test (`FRAMES=1`) runs without modifying any Python file.
@@ -97,9 +112,9 @@ Before finishing, verify and report against every item:
 2. **Path audit**: confirm no hardcoded Windows or local machine paths remain.
 3. **Imports & references**: confirm all module imports and asset references exist and resolve under `BLENDER_PROJECT_DIR`.
 4. **Environment variables**: confirm the entry script parses `SAMPLES`, `RES_X`, `RES_Y`, `FRAMES`, `SKIP_EXISTING`, `BLENDER_PROJECT_DIR`, and `BLENDER_OUTPUT_DIR`.
-5. **GPU configuration**: confirm Cycles OptiX/CUDA selection, device enabling, denoising, and explicit failure when no GPU is present.
+5. **GPU & denoiser configuration**: confirm single-backend device filtering (`d.type == selected_backend`, no duplicate CUDA+OPTIX enabling), strict non-zero exit when no GPU is present without `ALLOW_CPU_FALLBACK=1`, and OpenImageDenoise default + `RuntimeError` GPU-denoiser fallback guard.
 6. **Post-processing & outputs**: confirm post-processing is wired into the main render loop and writes predictable filenames into `BLENDER_OUTPUT_DIR`.
-7. **Honest reporting**: never claim runtime behavior works without running or verifying it directly.
+7. **Smoke verification & honest reporting**: run `ALLOW_CPU_FALLBACK=1` local smoke checks only when no GPU is available (and verify strict exit code 1 without it); remind the user to upload/sync updated scripts to their mounted Web GPU project directory before re-running, and never claim runtime behavior works without verifying it directly.
 
 ## Required Final Report Format
 
