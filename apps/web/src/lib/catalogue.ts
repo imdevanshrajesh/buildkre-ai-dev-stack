@@ -97,7 +97,7 @@ export function getSkillUsageGuidance(skill: SkillEntry): string {
     documentation:
       "Invoke when bootstrapping repository docs or auditing README, ARCHITECTURE, API, SECURITY, and CHANGELOG files against actual code.",
     animation:
-      "Invoke when producing 3D films or procedural models in Blender (Procedural Blender Animation, GPT 3D Skill), creating programmatic React videos (Remotion), or mathematical explainer animations (Manim CE).",
+      "Invoke when producing 3D films or procedural models in Blender (Procedural Blender Animation, GPT 3D Skill), preparing Blender projects for headless Web GPU rendering (Blender Web GPU), creating programmatic React videos (Remotion), or mathematical explainer animations (Manim CE).",
   };
   return map[skill.category] || "Invoke when working in this domain inside a supported coding agent.";
 }

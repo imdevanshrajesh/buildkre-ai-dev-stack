@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ShieldAlert } from "lucide-react";
 import type { SkillEntry } from "@buildkre/catalogue";
 import { SkillInstallBox } from "@/components/skill-install-box";
+import { SkillNotebookCells } from "@/components/skill-notebook-cells";
 import {
   getSharedCatalogue,
   getSkillAgentCommands,
   getSkillUsageGuidance,
 } from "@/lib/catalogue";
+import { BLENDER_WEB_GPU_CELLS } from "@/lib/web-gpu-cells";
 
 export const dynamic = "force-static";
 
@@ -138,6 +140,10 @@ export default async function SkillDetailPage({
           </div>
         </section>
       </div>
+
+      {skill.id === "blender-web-gpu" ? (
+        <SkillNotebookCells cells={BLENDER_WEB_GPU_CELLS} />
+      ) : null}
 
       {skill.security_notes ? (
         <aside className="flex items-start gap-3 border-l-2 border-[var(--warning)] bg-[var(--surface)] px-4 py-3">

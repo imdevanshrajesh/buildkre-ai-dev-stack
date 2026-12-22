@@ -22,7 +22,7 @@ Modern AI-assisted engineering mixes four different layers that are often confla
 | Layer | What Lives Here | How It Is Managed | Where It Goes |
 | :--- | :--- | :--- | :--- |
 | **Third-Party Agent Skills** | Upstream `SKILL.md` bundles | Installed from official repos via `--copy` | Agent skills dir (`.agents/skills/`, etc.) |
-| **Custom Buildkre Skills** | `buildkre-project-documentation`, `manim-development` | Maintained locally under [`skills/`](skills) | Copied cleanly into target skills dir |
+| **Custom Buildkre Skills** | `buildkre-project-documentation`, `manim-development`, `blender-web-gpu` | Maintained locally under [`skills/`](skills) | Copied cleanly into target skills dir |
 | **Dev & Security Tools** | Semgrep, OSV-Scanner, Betterleaks, Trivy, CodeQL, Playwright, UI/animation libs | Installed via Homebrew / npm (`tools/`) | System CLI or project `package.json` |
 | **MCP Servers** | Chrome DevTools MCP, Playwright MCP, Official Blender MCP | Configured via [`mcp/`](mcp) templates | `.agents/mcp_config.json` or global config |
 | **Applications Directory** | 27 curated desktop & web apps ([`catalog/applications.json`](catalog/applications.json)) | Link-only reference directory on [`apps/web`](apps/web) | Official vendor download pages |
@@ -220,10 +220,10 @@ Buildkre integrates the official **Docker Sandboxes CLI (`sbx`)** (distinct from
 
 ## Skills Catalog
 
-Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (26 verified skills, audited `2026-12-21`).
+Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (27 verified skills, audited `2026-12-22`).
 
 <details open>
-<summary><strong>26 Cataloged Agent Skills</strong> — Planning, Design, Engineering, Security, Documentation & Animation / 3D</summary>
+<summary><strong>27 Cataloged Agent Skills</strong> — Planning, Design, Engineering, Security, Documentation & Animation / 3D</summary>
 
 | Skill | Category | Source / License | Compatibility & Notes | Quick Install |
 | :--- | :--- | :--- | :--- | :--- |
@@ -245,6 +245,7 @@ Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (26 verifi
 | **Procedural Blender Animation (Pilot)** (`procedural-blender-animation`) | Animation | [remi-kailli/blender-procedural-animation-skill](https://github.com/remi-kailli/blender-procedural-animation-skill) · `MIT` | Pilot skill + 9 `three-d-*` craft skills (`--copy`) | `buildkre install --skill procedural-blender-animation` |
 | **3D Craft Suite** (`three-d-modeling`, `three-d-rigging`, `three-d-body-animation`, `three-d-hands-contacts`, `three-d-staging`, `three-d-mise-en-scene`, `three-d-lookdev`, `three-d-quality-review`, `three-d-finishing`) | Animation | [remi-kailli/blender-procedural-animation-skill](https://github.com/remi-kailli/blender-procedural-animation-skill) · `MIT` | 9 specialist Blender Python production skills | `buildkre install --category animation` |
 | **GPT 3D Skill** (`gpt-3d-skill`) | Animation | [grapeot/gpt_3d_skill](https://github.com/grapeot/gpt_3d_skill) · `UNSPECIFIED` | Cloned + wrapped with `SKILL.md` router (`skills/skill_gpt_3d.md`) | `buildkre install --skill gpt-3d-skill` |
+| **Blender Web GPU** (`blender-web-gpu`) | Animation | [Local Custom Skill](skills/animation/blender-web-gpu) · `MIT` | Native; headless Blender 5.3.1+ & NVIDIA L4 Web GPU prep | `buildkre install --skill blender-web-gpu` |
 
 </details>
 
@@ -399,4 +400,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes.
 
 ## Licensing & Attribution
 
-All third-party skills, tools, MCP servers, and applications in this catalogue are developed, owned, and licensed by their respective upstream creators and represent BuildKRE's curated selection of tools; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Buildkre's own installer scripts, templates, workflows, and two custom skills (`buildkre-project-documentation`, `manim-development`) are released under the [MIT License](LICENSE).
+All third-party skills, tools, MCP servers, and applications in this catalogue are developed, owned, and licensed by their respective upstream creators and represent BuildKRE's curated selection of tools; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Buildkre's own installer scripts, templates, workflows, and custom skills (`buildkre-project-documentation`, `manim-development`, `blender-web-gpu`) are released under the [MIT License](LICENSE).

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "last_verified": "2026-12-21",
+  "last_verified": "2026-12-22",
   "target_environment": {
     "primary_agent": "Google Antigravity",
     "model": "Gemini 4 Hydrogen",
@@ -660,6 +660,31 @@
       "vercel_skills_cli": false,
       "purpose": "Procedural 3D modeling, architectural animation, compositing plates, toon character modeling, rigging/mocap, and interactive Three.js WebGL walkthroughs.",
       "security_notes": "Upstream uses loose Markdown files (skills/skill_gpt_3d.md) without SKILL.md frontmatter; Buildkre clones upstream cleanly (stripping .git) and generates a root SKILL.md router so Antigravity, Codex, OpenCode, and Claude Code discover it automatically."
+    },
+    {
+      "id": "blender-web-gpu",
+      "catalog_number": null,
+      "name": "Blender Web GPU",
+      "category": "animation",
+      "type": "custom-agent-skill",
+      "status": "verified",
+      "repository": "local://skills/animation/blender-web-gpu",
+      "upstream_skill_slug": "blender-web-gpu",
+      "skill_md_path": "skills/animation/blender-web-gpu/SKILL.md",
+      "license": "MIT",
+      "latest_verified_ref": "1.0.0 (targets Blender 5.3.1+ & NVIDIA L4 / OptiX / CUDA)",
+      "install_method": "local-copy",
+      "local_source_path": "skills/animation/blender-web-gpu",
+      "install_command_project": "./scripts/install.sh --skill blender-web-gpu --scope project",
+      "install_command_global": "./scripts/install.sh --skill blender-web-gpu --scope global",
+      "dependencies": [
+        "python3",
+        "Blender (>=5.3.1, Web GPU)"
+      ],
+      "antigravity_support": "native",
+      "vercel_skills_cli": false,
+      "purpose": "Audits, repairs, and prepares Blender projects for headless Web GPU rendering (NVIDIA L4, Cycles OptiX/CUDA, env-var frame controls, and post-processing) without altering visual direction.",
+      "security_notes": "Markdown-only instruction skill. Enforces explicit GPU checks (never silent CPU fallback), normalized Linux workspace paths, and zero external downloads inside render scripts."
     }
   ]
 }

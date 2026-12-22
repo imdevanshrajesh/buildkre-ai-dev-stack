@@ -1,6 +1,6 @@
 # Animation, Motion Graphics & 3D Skills
 
-Contains upstream Blender 3D / animation skills (`remi-kailli/blender-procedural-animation-skill` suite and `grapeot/gpt_3d_skill`), `remotion-best-practices`, and one custom Buildkre skill (`manim-development`).
+Contains upstream Blender 3D / animation skills (`remi-kailli/blender-procedural-animation-skill` suite and `grapeot/gpt_3d_skill`), `remotion-best-practices`, and two custom Buildkre skills (`manim-development`, `blender-web-gpu`).
 
 | Skill | Source | License | Install Command |
 | :--- | :--- | :--- | :--- |
@@ -17,6 +17,7 @@ Contains upstream Blender 3D / animation skills (`remi-kailli/blender-procedural
 | `three-d-quality-review` | https://github.com/remi-kailli/blender-procedural-animation-skill | MIT | `buildkre install --skill three-d-quality-review` |
 | `three-d-finishing` | https://github.com/remi-kailli/blender-procedural-animation-skill | MIT | `buildkre install --skill three-d-finishing` |
 | `gpt-3d-skill` | https://github.com/grapeot/gpt_3d_skill | UNSPECIFIED (check upstream repo) | `buildkre install --skill gpt-3d-skill` |
+| `blender-web-gpu` | `skills/animation/blender-web-gpu/SKILL.md` | MIT | `buildkre install --skill blender-web-gpu` |
 
 Install the full animation & 3D category at once:
 ```bash
