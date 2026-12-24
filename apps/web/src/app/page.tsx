@@ -20,7 +20,7 @@ const FOCUS_DOMAINS = [
   {
     index: "03",
     title: "UI/UX & animation",
-    detail: "Design systems, accessibility audits, Blender 3D & procedural animation, Official Blender MCP, Remotion, Manim CE, GSAP, Three.js, and Rive.",
+    detail: "Design systems, scrollytelling product previews, accessibility audits, Blender 3D & procedural animation, Official Blender MCP, Remotion, Manim CE, GSAP, Three.js, and Rive.",
   },
   {
     index: "04",

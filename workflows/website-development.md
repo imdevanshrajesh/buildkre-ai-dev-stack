@@ -3,7 +3,7 @@
 Use this workflow for marketing sites, landing pages, portfolios, and content-driven web interfaces in Next.js + React + TypeScript.
 
 ## Recommended Skills & Tools
-- Skills: `/frontend-design`, `/ui-ux-pro-max`, `/impeccable`
+- Skills: `/frontend-design`, `/ui-ux-pro-max`, `/impeccable`, `/scroll-product-showcase` (for scroll-driven 3D product previews)
 - Tools: `shadcn/ui`, `Magic UI` / `React Bits` (check licenses), `GSAP` / `Three.js` / `Rive` (client-only), `Playwright`, `Lighthouse`
 - MCP: `chrome-devtools-mcp` (or Antigravity `/browser`)
 

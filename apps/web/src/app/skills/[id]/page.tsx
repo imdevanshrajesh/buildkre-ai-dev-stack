@@ -10,6 +10,7 @@ import {
   getSkillUsageGuidance,
 } from "@/lib/catalogue";
 import { BLENDER_WEB_GPU_CELLS } from "@/lib/web-gpu-cells";
+import { SCROLL_SHOWCASE_CELLS } from "@/lib/scroll-showcase-cells";
 
 export const dynamic = "force-static";
 
@@ -143,6 +144,15 @@ export default async function SkillDetailPage({
 
       {skill.id === "blender-web-gpu" ? (
         <SkillNotebookCells cells={BLENDER_WEB_GPU_CELLS} />
+      ) : null}
+
+      {skill.id === "scroll-product-showcase" ? (
+        <SkillNotebookCells
+          cells={SCROLL_SHOWCASE_CELLS}
+          eyebrow="Stage-by-Stage Prompts & Timing"
+          title="Five-Stage Scrollytelling Workflow"
+          description="Copy each prompt in sequence for its corresponding stage—from keyframe renders and transition animation to frame extraction and the final scroll-linked Next.js Canvas build."
+        />
       ) : null}
 
       {skill.security_notes ? (

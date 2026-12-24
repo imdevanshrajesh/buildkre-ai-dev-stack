@@ -4,7 +4,17 @@ import { useState } from "react";
 import { Check, ChevronDown, ChevronRight, Copy } from "lucide-react";
 import type { NotebookCell } from "@/lib/web-gpu-cells";
 
-export function SkillNotebookCells({ cells }: { cells: NotebookCell[] }) {
+export function SkillNotebookCells({
+  cells,
+  eyebrow = "Web GPU Execution Cells",
+  title = "Five-Step Web GPU Runner",
+  description,
+}: {
+  cells: NotebookCell[];
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+}) {
   const [openCells, setOpenCells] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -28,18 +38,24 @@ export function SkillNotebookCells({ cells }: { cells: NotebookCell[] }) {
     <section className="space-y-4 border-t border-[var(--line)] pt-8">
       <div className="space-y-1.5">
         <div className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--fg-faint)]">
-          Web GPU Execution Cells
+          {eyebrow}
         </div>
         <h2 className="font-display text-xl font-bold tracking-[-0.025em] text-[var(--fg)]">
-          Five-Step Web GPU Runner
+          {title}
         </h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-[var(--fg-muted)]">
-          Run the <code className="font-mono text-[var(--fg)]">blender-web-gpu</code> skill on
-          your project first and save the repaired scripts to your mounted project storage, then
-          copy and run these five cells in order. Existing completed frames are skipped
-          automatically when <code className="font-mono text-[var(--fg)]">SKIP_EXISTING=1</code>{" "}
-          is implemented.
-        </p>
+        {description ? (
+          <p className="max-w-3xl text-sm leading-relaxed text-[var(--fg-muted)]">
+            {description}
+          </p>
+        ) : (
+          <p className="max-w-3xl text-sm leading-relaxed text-[var(--fg-muted)]">
+            Run the <code className="font-mono text-[var(--fg)]">blender-web-gpu</code> skill on
+            your project first and save the repaired scripts to your mounted project storage, then
+            copy and run these five cells in order. Existing completed frames are skipped
+            automatically when <code className="font-mono text-[var(--fg)]">SKIP_EXISTING=1</code>{" "}
+            is implemented.
+          </p>
+        )}
       </div>
 
       <div className="divide-y divide-[var(--line)] border border-[var(--line)] bg-[var(--bg)]">

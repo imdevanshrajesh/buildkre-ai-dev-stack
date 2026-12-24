@@ -89,7 +89,7 @@ export function getSkillUsageGuidance(skill: SkillEntry): string {
     planning:
       "Invoke during product discovery, architecture design, or before writing new feature code to eliminate ambiguity and lock down decisions.",
     design:
-      "Invoke when building or reviewing landing pages, web interfaces, design systems, typography, layout rhythm, and accessibility.",
+      "Invoke when building or reviewing landing pages, Apple-style scrollytelling product previews, web interfaces, design systems, typography, layout rhythm, and accessibility.",
     engineering:
       "Invoke during active feature implementation, bug diagnosis, structural refactoring, and pre-merge code reviews.",
     security:

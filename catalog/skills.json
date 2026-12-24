@@ -180,6 +180,31 @@
       "security_notes": "Live mode modifies local dev server source files only; never inject into production or weaken CSP. Includes offline CLI detector (npx impeccable detect src/)."
     },
     {
+      "id": "scroll-product-showcase",
+      "catalog_number": null,
+      "name": "Scroll Product Showcase",
+      "category": "design",
+      "type": "custom-agent-skill",
+      "status": "verified",
+      "repository": "local://skills/design/scroll-product-showcase",
+      "upstream_skill_slug": "scroll-product-showcase",
+      "skill_md_path": "skills/design/scroll-product-showcase/SKILL.md",
+      "license": "MIT",
+      "latest_verified_ref": "1.0.0 (2026-12-24)",
+      "install_method": "local-copy",
+      "local_source_path": "skills/design/scroll-product-showcase",
+      "install_command_project": "./scripts/install.sh --skill scroll-product-showcase --scope project",
+      "install_command_global": "./scripts/install.sh --skill scroll-product-showcase --scope global",
+      "dependencies": [
+        "node>=18",
+        "npm"
+      ],
+      "antigravity_support": "native",
+      "vercel_skills_cli": false,
+      "purpose": "Builds Apple-style 3D scrollytelling product preview websites in Next.js with sticky HTML5 Canvas image sequences, exploded-view storytelling beats, and stage-specific prompts.",
+      "security_notes": "Markdown-only instruction skill. Runs entirely locally; uses public/frames/ assets and Next.js client canvas rendering with prefers-reduced-motion fallback."
+    },
+    {
       "id": "tdd",
       "catalog_number": 8,
       "name": "TDD",

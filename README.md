@@ -22,7 +22,7 @@ Modern AI-assisted engineering mixes four different layers that are often confla
 | Layer | What Lives Here | How It Is Managed | Where It Goes |
 | :--- | :--- | :--- | :--- |
 | **Third-Party Agent Skills** | Upstream `SKILL.md` bundles | Installed from official repos via `--copy` | Agent skills dir (`.agents/skills/`, etc.) |
-| **Custom Buildkre Skills** | `buildkre-project-documentation`, `manim-development`, `blender-web-gpu` | Maintained locally under [`skills/`](skills) | Copied cleanly into target skills dir |
+| **Custom Buildkre Skills** | `buildkre-project-documentation`, `manim-development`, `blender-web-gpu`, `scroll-product-showcase` | Maintained locally under [`skills/`](skills) | Copied cleanly into target skills dir |
 | **Dev & Security Tools** | Semgrep, OSV-Scanner, Betterleaks, Trivy, CodeQL, Playwright, UI/animation libs | Installed via Homebrew / npm (`tools/`) | System CLI or project `package.json` |
 | **MCP Servers** | Chrome DevTools MCP, Playwright MCP, Official Blender MCP | Configured via [`mcp/`](mcp) templates | `.agents/mcp_config.json` or global config |
 | **Applications Directory** | 27 curated desktop & web apps ([`catalog/applications.json`](catalog/applications.json)) | Link-only reference directory on [`apps/web`](apps/web) | Official vendor download pages |
@@ -220,10 +220,10 @@ Buildkre integrates the official **Docker Sandboxes CLI (`sbx`)** (distinct from
 
 ## Skills Catalog
 
-Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (27 verified skills, audited `2026-12-22`).
+Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (28 verified skills, audited `2026-12-24`).
 
 <details open>
-<summary><strong>27 Cataloged Agent Skills</strong> — Planning, Design, Engineering, Security, Documentation & Animation / 3D</summary>
+<summary><strong>28 Cataloged Agent Skills</strong> — Planning, Design, Engineering, Security, Documentation & Animation / 3D</summary>
 
 | Skill | Category | Source / License | Compatibility & Notes | Quick Install |
 | :--- | :--- | :--- | :--- | :--- |
@@ -234,6 +234,7 @@ Catalog source of truth: [`catalog/skills.json`](catalog/skills.json) (27 verifi
 | **Frontend Design** (`frontend-design`) | Design | [anthropics/skills](https://github.com/anthropics/skills) · `Apache-2.0` | Open Standard (`--copy`) | `buildkre install --skill frontend-design` |
 | **UI UX Pro Max** (`ui-ux-pro-max`) | Design | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) · `MIT` | `uipro` CLI + Python 3 (`antigravity` / `claude-code` / `codex`) | `buildkre install --skill ui-ux-pro-max` |
 | **Impeccable** (`impeccable`) | Design | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) · `Apache-2.0` | Non-interactive `-y` (`project` or `global` scope) | `buildkre install --skill impeccable` |
+| **Scroll Product Showcase** (`scroll-product-showcase`) | Design | [Local Custom Skill](skills/design/scroll-product-showcase) · `MIT` | Native; Apple-style 3D scrollytelling product previews & stage prompts | `buildkre install --skill scroll-product-showcase` |
 | **TDD** (`tdd`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Red-green-refactor workflow | `buildkre install --skill tdd` |
 | **Code Review** (`code-review`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | Two-axis diff review | `buildkre install --skill code-review` |
 | **Diagnosing Bugs** (`diagnosing-bugs`) | Engineering | [mattpocock/skills](https://github.com/mattpocock/skills) · `MIT` | 6-phase deterministic debugging | `buildkre install --skill diagnosing-bugs` |
@@ -400,4 +401,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes.
 
 ## Licensing & Attribution
 
-All third-party skills, tools, MCP servers, and applications in this catalogue are developed, owned, and licensed by their respective upstream creators and represent BuildKRE's curated selection of tools; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Buildkre's own installer scripts, templates, workflows, and custom skills (`buildkre-project-documentation`, `manim-development`, `blender-web-gpu`) are released under the [MIT License](LICENSE).
+All third-party skills, tools, MCP servers, and applications in this catalogue are developed, owned, and licensed by their respective upstream creators and represent BuildKRE's curated selection of tools; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Buildkre's own installer scripts, templates, workflows, and custom skills (`buildkre-project-documentation`, `manim-development`, `blender-web-gpu`, `scroll-product-showcase`) are released under the [MIT License](LICENSE).
